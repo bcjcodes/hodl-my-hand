@@ -232,8 +232,10 @@ const micHelp="If the mic won't work here, click in the text box and use your co
   if(state==="idle"&&sendAfter){sendAfter=false;const t=$("#input").value.trim();dbase="";if(t){fromMic=true;$("#form").requestSubmit()}}})})();
 function browserMic(){const st=$("#status"),m=$("#micBtn");if(rec){try{rec.stop()}catch(e){}return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){st.textContent="Voice input isn't offered in this window (code: no_dictation). "+micHelp;$("#input").focus();return}
- let r;try{r=new SR()}catch(e){st.textContent="Voice input couldn't start. "+micHelp;return}rec=r;r.lang=navigator.language||"en-US";r.interimResults=true;r.continuous=true;const base=$("#input").value.trim();let fin="";
- r.onresult=ev=>{micTalkUntil=performance.now()+700;let it="";for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t+" ";else it+=t}$("#input").value=(base+" "+fin+it).trim()};
+ let r;try{r=new SR()}catch(e){st.textContent="Voice input couldn't start. "+micHelp;return}rec=r;r.lang=navigator.language||"en-US";r.interimResults=true;r.continuous=!/Android/i.test(navigator.userAgent);const base=$("#input").value.trim();let fin="";
+ r.onresult=ev=>{micTalkUntil=performance.now()+700;/* rebuild from every result each time; some phones resend the whole sentence, so drop repeats */
+  const parts=[];for(let i=0;i<ev.results.length;i++){const t=(ev.results[i][0].transcript||"").trim();if(!t)continue;const last=parts[parts.length-1],tl=t.toLowerCase();if(last&&tl.startsWith(last.toLowerCase()))parts[parts.length-1]=t;else if(last&&last.toLowerCase().endsWith(tl))continue;else parts.push(t)}
+  fin=parts.join(" ");$("#input").value=(base+" "+fin).trim()};
  r.onstart=()=>{m.classList.add("rec");$("#micLbl").textContent="Stop and send";st.textContent="Listening (backup mic)... then tap Stop and send."};
  r.onerror=ev=>{st.textContent="Mic blocked or failed (code: "+ev.error+"). "+micHelp};
  r.onend=()=>{rec=null;m.classList.remove("rec");$("#micLbl").textContent="Speak";if(fin.trim()&&$("#input").value.trim()){fromMic=true;$("#form").requestSubmit()}};
