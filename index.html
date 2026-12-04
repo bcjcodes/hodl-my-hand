@@ -201,13 +201,20 @@ function browserTTS(){const SS=window.speechSynthesis;if(!SS||!window.SpeechSynt
  const warn=()=>{if(warned||heard)return;warned=true;const st=document.getElementById("status");if(!st)return;
   st.textContent=isBrave?"No voice? Brave's Shields block browser voices. Tap the lion icon in the address bar and turn Shields off for this site, then reload. Or play in Chrome, Edge or Safari.":"No voice? This browser has no speaking voices available. Turn your volume up, or try Chrome, Edge or Safari."};
  setTimeout(()=>{load();if(!voices.length)warn()},4000);
- const fem=/female|zira|samantha|victoria|karen|moira|tessa|fiona|susan|hazel|libby|sonia|aria|jenny|google uk english female|google us english/i,mal=/male|david|daniel|alex|fred|george|ryan|guy|mark|james|google uk english male/i;
- const pickV=k=>{if(!voices.length)load();const F=voices.filter(v=>fem.test(v.name)&&!/\bmale\b/i.test(v.name.replace(/female/i,""))),Mv=voices.filter(v=>mal.test(v.name)&&!/female/i.test(v.name));
-  const pool=(k==="airy"||k==="glassy")?(F.length?F:voices):(Mv.length?Mv:voices);return pool[(k==="glassy"||k==="rounded")?Math.min(1,pool.length-1):0]||null};
- const PITCH={buttery:.85,rounded:1.05,airy:1.25,glassy:.95};
+ /* each character gets a voice of the right gender; names cover Windows, Mac, iPhone, Android and Chrome voices */
+ const FEM=/female|zira|hazel|susan|samantha|victoria|karen|moira|tessa|fiona|serena|martha|catherine|allison|\bava\b|nicky|\bkate\b|libby|sonia|\baria\b|jenny|michelle|\bemma\b|natasha|clara|heera|neerja|veena|shelley|sandy|\bflo\b|grandma|kathy|vicki|princess|amelie|joanna|salli|kimberly|ivy|kendra|nora|google us english|google uk english female|en-us-x-(sfg|iob|tpc|iog)|en-gb-x-(gba|gbc|gbg)/i;
+ const MAL=/\bmale\b|david|\bmark\b|\bguy\b|george|james|ryan|thomas|daniel|\balex\b|\bfred\b|aaron|arthur|gordon|rishi|oliver|\beddy\b|\breed\b|rocko|grandpa|ralph|albert|bruce|junior|\blee\b|\btom\b|christopher|\beric\b|roger|brian|andrew|davis|tony|jason|william|liam|prabhat|ravi|matthew|justin|joey|google uk english male|en-us-x-(iom|iol|tpd)|en-gb-x-(gbb|gbd|rjs)/i;
+ const PROF={hodl:["m",0,.8,.95],rekt:["m",1,1,1.05],grandma:["f",0,1.2,.9],doomer:["f",1,.85,.95],moonshot:["f",2,1.15,1.05],guy:["m",2,1,1],girl:["f",3,1.05,1],nb:["x",4,1,1],none:["x",5,.95,1]};
+ const sexOf=v=>{const n=v.name+" "+(v.voiceURI||"");if(/female/i.test(n))return"f";if(MAL.test(n))return"m";if(FEM.test(n))return"f";return"x"};
+ function voiceFor(line){const key=line.id==="doc"?S.doc:line.id==="me"?(S.gender||"none"):({buttery:"hodl",rounded:"rekt",airy:"grandma",glassy:"doomer"}[line.voice]||"none");const[g,slot,pitch,rate]=PROF[key]||PROF.none;
+  if(!voices.length)load();const tagged=voices.map(v=>[v,sexOf(v)]);
+  let pool=g==="x"?voices:tagged.filter(t=>t[1]===g).map(t=>t[0]);let p=pitch;
+  /* no voice of that gender here: use a neutral one and shift the pitch instead */
+  if(!pool.length){pool=tagged.filter(t=>t[1]==="x").map(t=>t[0]);if(!pool.length)pool=voices;p=g==="m"?Math.min(pitch,.75)-.1:g==="f"?Math.max(pitch,1.15)+.1:pitch}
+  const local=pool.filter(v=>v.localService),use=(local.length>slot?local:pool);return {voice:use.length?use[slot%use.length]:null,pitch:p,rate}}
  const setState=s=>stateFns.forEach(f=>{try{f({state:s})}catch(e){}});
  function next(g){if(g!==gen)return;const it=queue.shift();if(!it){speakingNow=false;setState("idle");return}
-  const u=new SpeechSynthesisUtterance(it.line.text);const v=pickV(it.line.voice);if(v){u.voice=v;u.lang=v.lang}u.volume=1;u.pitch=PITCH[it.line.voice]||1;u.rate=Math.max(.6,Math.min(1.05,(it.line.rate||1)*.8));
+  const u=new SpeechSynthesisUtterance(it.line.text);const vf=voiceFor(it.line);if(vf.voice){u.voice=vf.voice;u.lang=vf.voice.lang}u.volume=1;u.pitch=Math.max(0,Math.min(2,vf.pitch));u.rate=Math.max(.6,Math.min(1.05,(it.line.rate||1)*.8*vf.rate));
   let started=false;const done=()=>{if(g!==gen||it.fin)return;it.fin=true;it.ok();next(g)};
   u.onstart=()=>{started=true;heard=true;if(g!==gen)return;speakingNow=true;setState("speaking");if(it.first)lineFns.forEach(f=>{try{f({line:it.line,id:it.line.id})}catch(e){}})};
   u.onend=done;u.onerror=done;try{if(SS.paused)SS.resume()}catch(e){}SS.speak(u);
