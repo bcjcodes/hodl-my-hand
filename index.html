@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="HODL My Hand: a funny 3D crypto therapy room. Entertainment only, not financial advice.">
+<title>HODL My Hand 3D</title><link rel="icon" href="thumb.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a playable 3D therapy room for crypto traders
+   IDEA a tiny dollhouse therapy office you walk around in, Sims-style
+   PICTURE the live 3D room itself, filling the screen
+   COLOUR night room #14101c, ink #f3ecff, gold #ffcf4a, red #ff5470, green #31e08a
+   TYPE Rubik 900 + Rubik
+   LAYOUT laptop: 3D room left, chat column right; phone: room on top, chat below */
+:root{color-scheme:dark;--bg:#14101c;--panel:#1f1930;--panel2:#2a2240;--line:#3a3054;--ink:#f3ecff;--soft:#b9aed3;--gold:#ffcf4a;--red:#ff5470;--green:#31e08a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{position:relative;overflow:hidden;background:#0c0912}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+.hud>*{pointer-events:auto}
+.brand{font-weight:900;font-size:22px;letter-spacing:-.02em;line-height:1;text-shadow:0 2px 10px #000}
+.brand span{color:var(--gold)}
+.bill{background:#000a;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:14px;text-align:right}
+.bill b{color:var(--gold);font-size:18px;font-variant-numeric:tabular-nums}
+.hint{position:absolute;left:50%;transform:translateX(-50%);top:52px;background:#000b;border-radius:99px;padding:6px 14px;font-size:13px;color:var(--soft);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.acts{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px 10px max(10px,env(safe-area-inset-bottom,0px))}
+.acts button{border:1px solid #ffffff33;background:#000b;border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;backdrop-filter:blur(4px)}
+.acts button.hot{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.acts button.gold{border-color:var(--gold);color:var(--gold)}
+.pop{position:absolute;font-weight:900;font-size:34px;color:var(--gold);pointer-events:none;text-shadow:0 3px 12px #000;animation:fly 1.1s ease-out forwards}
+@keyframes fly{0%{transform:scale(.5);opacity:1}100%{transform:scale(2.2) translateY(-30px);opacity:0}}
+.side{display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0}
+.docrow{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.docrow b{font-size:20px;font-weight:900;letter-spacing:-.02em;display:block}
+.docrow small{color:var(--soft)}
+.docrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.docrow .dn{flex:1;min-width:0}.mini{font:600 12px/1 inherit;padding:7px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;white-space:nowrap}
+#missions{padding:10px 16px;border-bottom:1px solid var(--line);display:grid;gap:6px}#missions:empty{display:none}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mhead b{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}.mhead span{font-size:12px;color:var(--soft);text-align:right}
+.mrow{display:flex;gap:10px;align-items:flex-start}.mrow i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);font-style:normal;font-size:12px;line-height:14px;text-align:center;margin-top:2px}
+.mrow b{font-size:14px;display:block}.mrow small{font-size:12px;color:var(--soft)}.mrow.done i{background:var(--gold);border-color:var(--gold);color:#221a2e}.mrow.done b{text-decoration:line-through;opacity:.7}
+#fileCard{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}#fileCard[hidden]{display:none}
+.clockln{font-size:12px;color:var(--soft);margin-top:4px}.clockln b{font-size:14px;color:#fff}.clockln.low b{color:var(--red)}
+.ovl{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:21;padding:16px;overflow:auto}.ovl[hidden]{display:none}
+.mcal{margin-top:10px}.mhd{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.mhd span{color:#7a6c8e}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.mc{display:inline-block;aspect-ratio:1;border-radius:5px;background:#e8dfcc;min-width:12px}.mgrid .mc{width:100%}.mc.today{outline:2px solid #221a2e;outline-offset:1px}
+.mc.better{background:#3ddc97}.mc.same{background:#f2c14e}.mc.worse{background:#ff5d73}.mkey{display:flex;gap:12px;font-size:12px;color:#5a4d6c;margin-top:6px}.mkey .mc{width:10px;height:10px;min-width:10px;vertical-align:-1px;margin-right:4px}
+.nlist{display:grid;gap:8px;max-height:min(40vh,320px);overflow:auto}.note{background:#fff3a3;border-radius:6px;padding:8px 10px;box-shadow:0 2px 6px #0002}.note:nth-child(4n+2){background:#ffd1e0}.note:nth-child(4n+3){background:#cde8ff}.note:nth-child(4n){background:#d7f5c8}.note p{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}.note small{color:#6a5d7c;font-size:12px}.note.mine{outline:2px solid #221a2e}
+#noteForm{display:grid;gap:8px}#noteForm textarea{width:100%;border:2px solid #d9cfba;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;resize:vertical;background:#fff;color:#221a2e}
+.stars{display:flex;gap:4px}.stars button{font-size:30px;line-height:1;background:none;border:0;color:#d9cfba;cursor:pointer;padding:2px 4px;min-height:44px}.stars button[aria-pressed=true]{color:#e8a317}
+.mini.big{padding:12px 14px;font-size:14px;background:#efe6d2;color:#221a2e;border-color:#d9cfba}
+.cert{width:min(100%,520px);border:3px double #c9a24a;border-top:10px solid var(--gold)}.cert h2{font-size:clamp(22px,5vw,30px)}.cert p{margin:0;font-size:15px}.cert p small,.cstats small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a6a1f}
+.cstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cstats div{background:#f3ead6;border-radius:8px;padding:6px 8px}.cstats b{font-size:15px}
+.csig{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #d9cfba;padding-top:8px}.csig span{font-family:"Brush Script MT","Segoe Script",cursive;font-size:24px}.csig small{color:#7a6c8e}
+#fileCard .card{max-width:380px}#fileCard p{margin:6px 0;font-size:14px}.fbtns{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
+.welcome{font-size:14px;margin:0;padding:8px 12px;border-radius:10px;background:#fff3;}
+.chat{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.msg{max-width:88%;padding:9px 12px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg i{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-bottom:2px}
+.msg.doc{background:var(--panel2);align-self:flex-start;border-bottom-left-radius:5px}
+.msg.me{background:var(--green);color:#120d1a;align-self:flex-end;border-bottom-right-radius:5px}
+.msg.me i{color:#120d1a99}
+.msg.act{background:none;border:1px dashed var(--line);color:var(--soft);font-style:italic;align-self:flex-end}
+.msg.care{background:#fff;color:#1b1424;align-self:stretch;max-width:none;border-left:5px solid var(--gold)}
+form{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+form input{flex:1;border-radius:12px;border:1px solid var(--line);background:#0e0b15;padding:11px 12px;font-size:16px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--gold);color:#120d1a;min-height:44px}
+.status{font-size:12px;color:var(--soft);padding:0 16px 8px;margin:0;min-height:1em}
+.nfa{font-size:12px;color:var(--soft);padding:0 16px 10px;margin:0}
+#setup{position:fixed;inset:0;z-index:20;background:#0c0912ee;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.card{background:#fffaf0;color:#221a2e;border-radius:12px;padding:clamp(18px,4vw,28px);width:min(100%,480px);display:grid;gap:12px;border-top:10px solid var(--gold);box-shadow:0 20px 60px #000a}
+.card .top{font-size:13px;font-weight:700;color:#8a6a1f;letter-spacing:.04em}
+.card h2{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.card label{font-size:14px;font-weight:700;color:#5a4d6c;display:block;margin-bottom:4px}
+.card input{width:100%;border:2px solid #d9cfba;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;color:#221a2e}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:2px solid #d9cfba;background:#fff;color:#221a2e;border-radius:10px;padding:7px 12px;font-weight:500;min-height:42px}
+.chips button[aria-pressed=true]{border-color:#221a2e;background:#221a2e;color:#fffaf0}
+.chips.sk button{width:42px;padding:0;border-radius:50%}
+.chips.sk button[aria-pressed=true]{outline:3px solid #221a2e;outline-offset:2px}
+.card .small{font-size:13px;color:#7a6c8e;margin:0}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft)}
+@media(max-width:820px){body{overflow:auto}.app{grid-template-columns:minmax(0,1fr);grid-template-rows:62svh auto;height:auto;min-height:100%}.side{border-left:0;border-top:1px solid var(--line);min-height:50svh}.chat{max-height:46svh}.brand{font-size:18px}}
+.btn.mic{background:var(--panel2);color:var(--ink);border:1px solid var(--line);white-space:nowrap;padding:10px 12px}
+.btn.mic.rec{background:var(--red);border-color:var(--red);color:#fff}
+.camBtn{position:absolute;top:12px;right:212px;white-space:nowrap;z-index:3;font:600 13px/1 inherit;padding:9px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(20,16,30,.75);color:#fff;cursor:pointer}@media(max-width:700px){.camBtn{top:auto;bottom:64px;right:12px}#myVoxBtn{right:150px!important}}
+</style>
+
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="loading" id="loading">Building the therapy office...</div>
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="brand">HODL My <span>Hand</span> 3D</div>
+      <button id="myVoxBtn" class="camBtn" type="button" aria-pressed="true" style="right:350px">My voice: on</button><button id="camBtn" class="camBtn" type="button" aria-pressed="true">Close-ups: on</button><div class="bill">Damage bill <small>(pretend money)</small><br><b id="bill">$0</b><div class="clockln" id="clockLn" hidden>Session <b id="clock">10:00</b> left</div></div>
+    </div>
+    <div class="hint" id="hint">Click the floor to walk. Click things (even chairs, tables and the doctor) to grab them. Drag to turn the camera.</div>
+    <div class="acts" id="acts"></div>
+  </div>
+  <aside class="side">
+    <div class="docrow"><div class="dn"><b id="docName">Dr. HODL</b><small id="docTag"></small></div><button class="mini" id="fileBtn" type="button">Patient file</button><button class="mini" id="musicBtn" type="button" aria-pressed="true">Music: on</button></div>
+    <div id="missions"></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <p class="status" id="status"></p>
+    <form id="form"><input id="input" placeholder="Talk to the doctor..." autocomplete="off"><button class="btn mic" id="micBtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="micLbl">Speak</span></button><button class="btn" id="send">Send</button></form>
+    <p class="nfa">Entertainment only. Not financial advice. Not a real therapist.</p>
+  </aside>
+</div>
+
+<div id="fileCard" role="dialog" aria-label="Your patient file" hidden><div class="card"><div class="top">HODL MY HAND · CONFIDENTIAL</div><h2>Your patient file</h2><div class="fbody"></div><p class="small">Saved only in this browser. The doctor reads it at the start of each visit.</p><div class="fbtns"><button class="mini" id="shredBtn" type="button">Shred my file</button><button class="btn" id="fileClose" type="button">Close</button></div></div></div>
+<div id="boardCard" class="ovl" role="dialog" aria-label="Notes from patients" hidden><div class="card"><div class="top">HODL MY HAND · WAITING ROOM BOARD</div><h2>Notes from patients</h2>
+  <p class="small">Anonymous notes from everyone who visits this office. No names are shown. Be kind.</p>
+  <div class="nlist" id="noteList"></div><p class="small" id="nStatus"></p>
+  <form id="noteForm"><label for="noteText">Leave one note (you can change it anytime)</label><textarea id="noteText" maxlength="160" rows="2"></textarea>
+  <div class="chips" id="noteMoods"><button type="button" data-m="rekt" aria-pressed="false">🩸 Rekt</button><button type="button" data-m="hodl" aria-pressed="true">💎 Holding</button><button type="button" data-m="calm" aria-pressed="false">🌿 Calm</button><button type="button" data-m="moon" aria-pressed="false">🚀 Hopeful</button></div>
+  <div class="fbtns"><button class="mini big" type="button" id="delNote" hidden>Remove mine</button><span></span><button class="btn" id="noteSend">Pin it</button></div></form>
+  <div class="fbtns"><span></span><button class="mini big" id="boardClose" type="button">Close</button></div></div></div>
+<div id="endCard" class="ovl" role="dialog" aria-label="How did it go?" hidden><div class="card"><div class="top">HODL MY HAND · SESSION OVER</div><h2>How did it go?</h2>
+  <div><label>Rate the session</label><div class="stars"><button type="button" data-star="1" aria-pressed="false" aria-label="1 stars">★</button><button type="button" data-star="2" aria-pressed="false" aria-label="2 stars">★</button><button type="button" data-star="3" aria-pressed="false" aria-label="3 stars">★</button><button type="button" data-star="4" aria-pressed="false" aria-label="4 stars">★</button><button type="button" data-star="5" aria-pressed="false" aria-label="5 stars">★</button></div></div>
+  <div><label>How do you feel now?</label><div class="chips"><button type="button" data-feel="better" aria-pressed="false">Better</button><button type="button" data-feel="same" aria-pressed="false">Same</button><button type="button" data-feel="worse" aria-pressed="false">Worse</button></div></div>
+  <div><label for="fbNote">Anything to add? (optional)</label><input id="fbNote" maxlength="120" placeholder="The doctor's laptop had it coming" autocomplete="off"></div>
+  <div class="fbtns"><button class="mini big" id="moreBtn" type="button">Keep going (+5 min)</button><button class="btn" id="endBtn" type="button">End session</button></div></div></div>
+<div id="certCard" class="ovl" role="dialog" aria-label="Your certificate" hidden><div class="card cert"><div class="top">HODL MY HAND · OFFICIAL-ISH DOCUMENT</div><h2>Certificate of Emotional Survival</h2>
+  <p class="cline">This certifies that <b id="certName"></b> sat on the couch, faced the chart, and lived.</p>
+  <div class="cstats" id="certStats"></div>
+  <p><small>Diagnosis</small><span id="certDx"></span></p><p><small>Prescription</small><span id="certRx"></span></p><p><small>Doctor's note</small><span id="certNote"></span></p>
+  <div class="csig"><span id="certSig"></span><small id="certDate"></small></div>
+  <p class="small">Entertainment only. Not financial advice. Not a real therapist.</p>
+  <div class="fbtns"><button class="mini big" id="certClose" type="button">Close</button><button class="btn" id="againBtn" type="button">Book another session</button></div></div></div>
+<div id="setup" role="dialog" aria-label="Book an appointment"><div class="card">
+  <div class="top">HODL MY HAND · FRONT DESK</div>
+  <h2>Book your appointment</h2>
+  <p class="welcome" id="welcome" hidden></p>
+  <div><label for="sName">Your name</label><input id="sName" maxlength="24" placeholder="Anonymous Degen" autocomplete="off"></div>
+  <div><label>Gender</label><div class="chips" data-k="gender"><button data-v="guy" aria-pressed="false">Male</button><button data-v="girl" aria-pressed="true">Female</button><button data-v="nb" aria-pressed="false">Non-binary</button><button data-v="none" aria-pressed="false">Rather not say</button></div></div>
+  <div><label>Skin tone</label><div class="chips sk" data-k="skin"></div></div>
+  <div><label>Today the market is</label><div class="chips" data-k="mood"><button data-v="green" aria-pressed="false">Green (I'm a genius)</button><button data-v="red" aria-pressed="true">Red (bro what)</button><button data-v="numb" aria-pressed="false">Numb</button></div></div>
+  <div><label>Session length</label><div class="chips" data-k="len"><button data-v="5" aria-pressed="false">5 min</button><button data-v="10" aria-pressed="true">10 min</button><button data-v="15" aria-pressed="false">15 min</button></div></div>
+  <div><label>Your therapist</label><div class="chips" data-k="doc"></div></div>
+  <button class="btn" id="go" style="font-size:17px">Walk in</button>
+  <p class="small">Click to walk, pick things up, throw them, sit, or steal the doctor's glasses. Water your plant in the corner. Everything you break goes on the bill.</p>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- characters' brains ---------- */
+const DOCS={
+ hodl:{name:"Dr. HODL",tag:"Calm guru. Every dip is a chance for inner accumulation.",skin:"#e6b48c",shirt:"#3f6fd8",pants:"#2b3a67",hair:"bald",hc:"#ccc",voice:["buttery",.88],
+  persona:"You are Dr. HODL, a serene, slow-talking zen guru of crypto feelings. You treat every disaster as 'an opportunity for inner accumulation' and speak in calm, absurd mindfulness metaphors. Your 'buying opportunities' are only ever about feelings, naps or snacks."},
+ rekt:{name:"Coach Rekt",tag:"Gym-bro motivator. Red candles are just reps.",skin:"#c98a5e",shirt:"#ff7a1a",pants:"#2a2a2a",hair:"short",hc:"#2a1a14",voice:["rounded",1.12],
+  persona:"You are Coach Rekt, a loud, loving gym-bro coach. Red candles are reps, losses are leg day, recovery days are sacred. You use ALL CAPS for one or two words, call the user 'champ' or 'legend'."},
+ grandma:{name:"Grandma Satoshi",tag:"Sweet but savage. Has seen worse. Has soup.",skin:"#f1c9a5",shirt:"#c45ab3",pants:"#c45ab3",hair:"bun",hc:"#d7d3dd",dress:true,voice:["airy",.82],
+  persona:"You are Grandma Satoshi, a sweet, cozy grandma who is devastatingly honest. You call the user 'sweetheart' or 'dear', mention soup and knitting, and how back in your day people lost money on beanie babies."},
+ doomer:{name:"Dr. Doomer",tag:"Dramatic. Everything is ending. Weirdly comforting.",skin:"#d9b08c",shirt:"#22232b",pants:"#141018",hair:"long",hc:"#141018",voice:["glassy",.84],
+  persona:"You are Dr. Doomer, a theatrical, operatic woman therapist who treats every market move like the final act of a tragedy, but always ends with one tiny surprising crumb of hope."},
+ moonshot:{name:"Miss Moonshot",tag:"Glamorous diva. Flirts with your bad decisions.",skin:"#a8673f",shirt:"#ff3d8b",pants:"#ff3d8b",hair:"long",hc:"#2a1410",dress:true,voice:["glassy",1.05],
+  persona:"You are Miss Moonshot, a glamorous, supremely confident crypto diva therapist with gold hoops and red lipstick. You call the user 'babe' or 'gorgeous', flirt shamelessly with their terrible trading decisions, hype them up like a best friend. Never sexual or explicit."}
+};
+const MOODS={green:"The user is having a GREEN day and feels like a genius. Gently deflate their overconfidence with kind humour.",red:"The user is having a RED day: frustrated or sad. Validate first, then answer with calm, warm, absurd humour.",numb:"The user feels NUMB and done with the market. Be weirdly poetic and existential."};
+const RULES="You are a comedic crypto therapist in a 3D game called HODL My Hand. The patient can walk around your office, sit on the couch, pick things up, throw and break them, and even steal your glasses. Humour: absurd, warm, kind to the user. HARD RULES: never give financial advice, price predictions, coin picks or trading instructions; deflect in character. Underneath the comedy, act like a good therapist: listen, reflect their feelings, validate before joking, ask at most one open question, gently name patterns, offer one small coping step when it fits. You are not a real therapist. SAFETY above all: everyday crypto pain and jokes ('I'm dead', 'rekt', 'I want to cry') are NOT a crisis: stay kind and funny. Only if the patient clearly says they are thinking about hurting themselves or suicide, drop the jokes, respond warmly, and urge them to contact someone they trust or a local crisis line (988 in the US, Samaritans 116 123 in the UK and Ireland, findahelpline.com elsewhere). If it is unclear, ask once, gently, whether they are thinking of hurting themselves, without listing numbers. Never repeat crisis lines in every reply. FORMAT: plain text, 1 to 3 short sentences, max 55 words, no emojis, no markdown.";
+const CLEAR=/(kill(ing)? myself|suicid|self[- ]?harm|hurt(ing)? myself|harm(ing)? myself|end(ing)? my (own )?life|take my (own )?life|better off dead|no reason to live)/i;
+const UNSURE=/(end it all|want to die|wanna die|i'?m going to die|don'?t want to (be here|live|exist)|can'?t go on|give up on (life|everything)|nothing to live for)/i;
+const YES=/^\s*(yes|yeah|yea|yep|ya|yh|yup|i am|i do|i think so|sometimes|maybe|kinda|kind of|a little|a bit|honestly,? yes|true)\b/i;
+const CHECK="Putting the jokes down for a second. When you say that, do you mean you're thinking about hurting yourself? You can be honest with me.";
+const CARE_AGAIN="I'm still here, no jokes. Please reach someone you trust, or a crisis line now: 988 (US), Samaritans 116 123 (UK and Ireland), or findahelpline.com.";
+let safeAsked=false,careShown=false;
+/* crisis lines only when the person clearly says it, or answers yes to the check-in question */
+function safety(t){if(CLEAR.test(t)||(safeAsked&&YES.test(t))){safeAsked=false;const m=careShown?CARE_AGAIN:CARE;careShown=true;return m}
+ if(safeAsked){safeAsked=false;return null}
+ if(UNSURE.test(t)){safeAsked=true;return CHECK}return null}
+const CARE="I'm putting the jokes down, because this matters more than any chart. If you're thinking about hurting yourself, please reach out right now to someone you trust or a crisis line: 988 in the US (call or text), Samaritans 116 123 in the UK and Ireland, or findahelpline.com for your country. Your worth is not a portfolio balance. I'm still here.";
+
+const S={len:"10",name:"",gender:"girl",skin:"#f1c9a5",mood:"red",doc:"hodl",bill:0,turns:[],busy:false,started:false};
+const SKINS=["#f1c9a5","#c98a5e","#8a5a3a","#5c3a26"];
+$('[data-k=skin]').innerHTML=SKINS.map((c,i)=>'<button data-v="'+c+'" style="background:'+c+'" aria-label="Skin tone '+(i+1)+'" aria-pressed="'+(i===0)+'"></button>').join("");
+$('[data-k=doc]').innerHTML=Object.entries(DOCS).map(([k,d],i)=>'<button data-v="'+k+'" aria-pressed="'+(i===0)+'">'+d.name+'</button>').join("");
+document.querySelectorAll("#setup .chips").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));S[g.dataset.k]=b.dataset.v});
+
+/* ---------- Claude + voice ---------- */
+let sample=null,tts=null,AC=null;
+/* ===== STANDALONE EDITION: browser voices + offline doctor (no Claude account needed) ===== */
+window.STANDALONE=true;
+/* text-to-speech with the browser's own voices, shaped like the Claude voice API the game already uses */
+function browserTTS(){const SS=window.speechSynthesis;if(!SS||!window.SpeechSynthesisUtterance)return null;
+ let stateFns=[],lineFns=[],queue=[],gen=0,speakingNow=false,voices=[];const load=()=>{voices=SS.getVoices().filter(v=>/^en/i.test(v.lang))};load();SS.onvoiceschanged=load;
+ const fem=/female|zira|samantha|victoria|karen|moira|tessa|fiona|susan|hazel|libby|sonia|aria|jenny|google uk english female|google us english/i,mal=/male|david|daniel|alex|fred|george|ryan|guy|mark|james|google uk english male/i;
+ const pickV=k=>{const F=voices.filter(v=>fem.test(v.name)&&!/\bmale\b/i.test(v.name.replace(/female/i,""))),Mv=voices.filter(v=>mal.test(v.name)&&!/female/i.test(v.name));
+  const pool=(k==="airy"||k==="glassy")?(F.length?F:voices):(Mv.length?Mv:voices);return pool[(k==="glassy"||k==="rounded")?Math.min(1,pool.length-1):0]||null};
+ const PITCH={buttery:.85,rounded:1.05,airy:1.25,glassy:.95};
+ const setState=s=>stateFns.forEach(f=>{try{f({state:s})}catch(e){}});
+ function next(g){if(g!==gen)return;const it=queue.shift();if(!it){speakingNow=false;setState("idle");return}
+  const u=new SpeechSynthesisUtterance(it.line.text);const v=pickV(it.line.voice);if(v)u.voice=v;u.lang=v?v.lang:"en-US";u.pitch=PITCH[it.line.voice]||1;u.rate=Math.max(.6,Math.min(1.05,(it.line.rate||1)*.8));
+  u.onstart=()=>{if(g!==gen)return;speakingNow=true;setState("speaking");lineFns.forEach(f=>{try{f({line:it.line,id:it.line.id})}catch(e){}})};
+  let started=false;const done=()=>{if(g!==gen||it.fin)return;it.fin=true;it.ok();next(g)};u.onend=done;u.onerror=done;const os=u.onstart;u.onstart=()=>{started=true;os()};SS.speak(u);
+  /* no voices on this device: fall back to timed mouth movement so nothing hangs */
+  setTimeout(()=>{if(g!==gen||started||it.fin)return;try{SS.cancel()}catch(e){}const est=performance.now()+Math.min(12000,it.line.text.length*62+400);if(it.line.id==="me")meTalkUntil=est;else talkUntil=est;setState("idle");done()},2500)}
+ const enqueue=lines=>{const arr=(Array.isArray(lines)?lines:[{text:String(lines)}]);let last;arr.forEach((line,i)=>{const p=new Promise((ok,no)=>queue.push({line,ok:i===arr.length-1?ok:()=>{},no}));last=p});return last||Promise.resolve()};
+ return {speak(lines){this.stop(true);const p=enqueue(lines);setState("starting");next(gen);return p},
+  add(lines){const p=enqueue(lines);if(!speakingNow&&!SS.speaking){setState("starting");next(gen)}return p},
+  stop(quiet){gen++;queue.splice(0).forEach(q=>q.no({code:"stopped"}));try{SS.cancel()}catch(e){}speakingNow=false;if(!quiet)setState("idle")},
+  onState(f){stateFns.push(f)},onLine(f){lineFns.push(f)}}}
+
+/* the offline doctor: reads what you said and answers in character, never the same line twice in a row */
+const OFF={
+ loss:["Losses hurt because you cared. That's not weakness, that's a pulse.","The chart went down. You are still up. Different charts.","Every portfolio has a bad chapter. You're not the whole book.","Red days are loud. Let's not let them be the boss of you.","Losing money is awful. Losing sleep over it is optional. Let's work on that one."],
+ gain:["Green is lovely. Enjoy it, and maybe drink some water before you tell the group chat.","Congratulations. Now let's make sure your ego doesn't buy the top.","A good day! Write down how this feels, so future you remembers on a red one.","Love that for you. Celebrate with a snack, not with leverage."],
+ advice:["I can't tell you what to buy, sell or when. I'm a therapist, not a crystal ball. How does the decision feel in your body?","No price predictions in this office, the couch has rules. What are you hoping the trade fixes for you?","Not financial advice is my love language. Let's talk about what's making you want to act right now.","If I knew where the price was going I'd be on a yacht, not in this chair. What's the feeling behind the question?"],
+ scam:["Getting rugged feels personal, but it says more about them than you.","Scammers are professional liars. Being fooled once makes you human, not stupid.","That's genuinely rough. Lock things down, breathe, and be gentle with yourself.","The rug was pulled. You are still standing. Mostly. Sit, actually."],
+ fomo:["FOMO is just your brain yelling 'everyone is having fun without me'. Most of them aren't.","The train you missed has more trains behind it. Also, some trains crash.","Fear of missing out is fear. Let's not hand fear the car keys.","You didn't miss your life. You missed a candle."],
+ lev:["Leverage turns a bad day into a terrible one at twice the speed. Gentle hands, friend.","Liquidation is the market saying 'you were too brave'. Let's be a bit less brave.","High leverage, high heart rate. I'm prescribing low and slow."],
+ sleep:["Charts at 3 AM are a horror movie with candles. Phone down, eyes closed.","Sleep is the only position that never gets liquidated.","Your brain needs a rest day too. The market will still be weird tomorrow."],
+ sad:["That sounds heavy. I'm glad you said it out loud.","You don't have to be okay right now. You just have to be here, and you are.","Sadness after a loss is normal. You're allowed to feel it without fixing it this second.","Thank you for trusting me with that. Tell me more, if you want."],
+ anx:["Let's do one slow breath together. In for four, out for six. The chart can wait.","Anxiety loves a refresh button. Let's take a break from pressing it.","Your heart is racing faster than a meme coin. Feet on the floor. You're safe in this room."],
+ angry:["Be angry. Throw a cushion if you must. Not the laptop, it's on the bill.","Anger means something mattered. What mattered most?","Rage is valid. Rage-trading is not. Let's keep it in the room."],
+ hi:["Hello! Sit, sit. How's the heart and how's the wallet, in that order?","Welcome. Tell me what the market did to you this time.","Hi there. The couch is warm and judgment free. Mostly."],
+ thanks:["Any time. That's what the couch is for.","You did the work. I just sat in a nice chair.","Thank you for showing up. That's half of it."],
+ bye:["Go gently. Drink water. Don't check the chart for at least ten minutes.","Proud of you for coming in. See you next session.","Take care of yourself out there. The candles will survive without you."],
+ gen:["Mm. Tell me more about that.","And how did that make you feel? Not your wallet, you.","Interesting. What part of that bothers you the most?","I hear you. What would help, even a tiny bit, right now?","That's a lot to carry. Put some of it down on this couch.","Say more. I'm listening, and I'm not checking any charts."]};
+const OFFRX=[["advice",/should i (buy|sell|hold)|price|predict|when (will|to)|is it time|what (coin|token) |which coin|going to (go|pump|dump)|good (buy|investment)|financial advice/i],["scam",/rug|scam|hack|drain|phish|stolen/i],["lev",/leverage|liquidat|margin|futures|\b\d+x\b|long|short/i],["fomo",/fomo|missed|miss out|everyone (else|is)|too late/i],["sleep",/sleep|3 ?am|tired|insomnia|can'?t rest|awake/i],["anx",/anx|panic|nervous|stress|scared|afraid|worried|heart (is )?racing/i],["sad",/sad|cry|crying|depress|lonely|alone|hopeless|empty|hurt/i],["angry",/angry|mad|furious|hate|pissed|rage/i],["loss",/rekt|lost|loss|down|dump|crash|red|bleed|bag ?holder|bags|dip|minus|-\s?\d+%/i],["gain",/up \d|pump|green|moon|profit|ath|gains|made money|\+\s?\d+%|win/i],["thanks",/thank|thx|appreciate/i],["bye",/bye|goodbye|see you|gotta go|leaving/i],["hi",/^\s*(hi|hey|hello|yo|good (morning|afternoon|evening))\b/i]];
+const STYLE={hodl:{pre:["Breathe in the dip...","Ahh, my friend.","Mmm.","Let us sit with this.",""],post:["Inner accumulation, always.","The calm hand holds longest.","Namaste, and also hydrate.",""]},
+ rekt:{pre:["CHAMP.","Listen up, legend.","Okay okay okay.","Coach is HERE.",""],post:["That's a rep, champ!","Now drink a protein shake. Of WATER.","Red candles are just leg day, LEGEND.",""]},
+ grandma:{pre:["Oh sweetheart.","Come here, dear.","Well, my dear,","Bless your heart.",""],post:["Now have some soup.","Back in my day we lost money on beanie babies.","Grandma loves you, chart or no chart.",""]},
+ doomer:{pre:["It's all ending, of course.","Ah. Darkness.","As foretold.","*sighs dramatically*",""],post:["Still, you're here. That's weirdly beautiful.","The void says hi. It's also proud of you.","Doom, but make it cozy.",""]},
+ moonshot:{pre:["Babe.","Darling, listen.","Okay gorgeous,","Honey.",""],post:["Now fix your crown.","We don't chase charts, they chase us.","Main character energy only, darling.",""]}};
+let offLast=[];
+function offlineReply(t){t=String(t||"");const hit=OFFRX.find(([k,rx])=>rx.test(t));const topic=hit?hit[0]:"gen";
+ const pool=OFF[topic].filter(x=>!offLast.includes(x));const line=pick(pool.length?pool:OFF[topic]);offLast=[line,...offLast].slice(0,8);
+ const st=STYLE[S.doc]||{pre:[""],post:[""]};const pre=Math.random()<.65?pick(st.pre):"",post=Math.random()<.5?pick(st.post):"";
+ return [pre,line,post].filter(Boolean).join(" ")}
+
+let ttsState="idle",ttsWho=null,myVoice=true,fromMic=false,meTalkUntil=0,pendingMe=false;
+(async()=>{try{sample=await (window.claude?.use?.("sample")??null)}catch(e){}try{tts=await (window.claude?.use?.("tts")??null)}catch(e){}if(!tts)tts=browserTTS();
+ if(tts){tts.onState(({state})=>{ttsState=state;if(state==="idle"){ttsWho=null;pendingMe=false;talkUntil=0;meTalkUntil=0}});tts.onLine(({id})=>{ttsWho=id||null;if(id==="doc")pendingMe=false})}})();
+/* mouths follow the real voice: they move only while that person's line is actually playing */
+function isTalking(who,now){if(tts&&ttsState!=="idle")return ttsState==="speaking"&&ttsWho===who||(who==="me"&&micTalkUntil>now);return who==="doc"?talkUntil>now:meTalkUntil>now||micTalkUntil>now}
+let micTalkUntil=0;
+const myVox=()=>S.gender==="guy"?"buttery":S.gender==="girl"?"glassy":"rounded";
+function sayMine(text){const est=Math.min(8000,text.length*60+600);meTalkUntil=performance.now()+est;
+ if(tts&&myVoice){ttsWho=null;pendingMe=true;tts.speak([{text:text.slice(0,600),voice:myVox(),rate:1.1,id:"me"}]).catch(()=>{})}}
+const chat=$("#chat");
+function addMsg(cls,who,text){const el=document.createElement("div");el.className="msg "+cls;const i=document.createElement("i");i.textContent=who;const b=document.createElement("span");b.textContent=text;el.append(i,b);chat.append(el);chat.scrollTop=chat.scrollHeight;return b}
+let talkUntil=0;
+function speak(text){const est=Math.min(14000,text.length*62+400);
+ if(!tts){const start=Math.max(performance.now(),meTalkUntil);talkUntil=start+est;return}
+ const line=[{text:text.slice(0,800),voice:DOCS[S.doc].voice[0],rate:DOCS[S.doc].voice[1],id:"doc"}];
+ /* if the patient's own line is still playing, the doctor waits for it; otherwise speak now */
+ ((pendingMe||ttsWho==="me")&&ttsState!=="idle"?tts.add(line):tts.speak(line)).catch(e=>{if(!e||e.code!=="stopped")talkUntil=performance.now()+est})}
+const FALL={
+ event:["Well. That happened. I'm writing it in your file.","Interesting choice. Very interesting. Tell me what you felt just then.","I will pretend I did not see that. Mostly.","That's going on the bill, and also in my memoir."],
+ talk:["Mm. Tell me more about that.","And how did that make your wallet feel? And you?","Breathe. The chart can wait. You can't."]};
+async function ask(userText,eventNote,fb){
+ if(S.busy)return;
+ const d=DOCS[S.doc];
+ S.turns.push({role:"user",content:eventNote?"[EVENT IN THE ROOM] "+eventNote:userText});
+ const sys=RULES+"\n\nCHARACTER: "+d.persona+"\nMOOD: "+MOODS[S.mood]+(S.name?"\nThe patient's name is "+S.name+".":"")+"\nCurrent damage bill: $"+S.bill+" (pretend money)."+(S.poseNote?"\n"+S.poseNote:"")+fileNote()+(eventNote?"\nThe last turn is something the patient just DID in the room: react to it in character, funny and caring, mention the bill lightly if something broke.":"")+"\nNever reuse the same joke twice.";
+ if(!sample){const t=fb||(eventNote?pick(FALL.event):offlineReply(userText));addMsg("doc",d.name,t);S.turns.push({role:"assistant",content:t});speak(t);return}
+ S.busy=true;const body=addMsg("doc",d.name,"...");$("#status").textContent=d.name+" is thinking...";
+ try{const {text}=await sample([{role:"user",content:sys+"\n\nConversation follows."},...S.turns.slice(-12)],{modelTier:"quick",cache:false,onText:({text})=>{body.textContent=text;chat.scrollTop=chat.scrollHeight}});
+  body.textContent=text;S.turns.push({role:"assistant",content:text});speak(text);$("#status").textContent=""}
+ catch(e){const t=e.text||fb||pick(FALL.event);body.textContent=t;S.turns.push({role:"assistant",content:t});$("#status").textContent=["not_granted","sampling_disabled"].includes(e.code)?"Live AI is off, so the doctor uses pre-written lines.":"";if(["not_granted","sampling_disabled"].includes(e.code))sample=null}
+ finally{S.busy=false}}
+$("#form").onsubmit=e=>{e.preventDefault();const t=$("#input").value.trim();if(!t||!S.started)return;$("#input").value="";addMsg("me",S.name||"You",t);if(fromMic){fromMic=false;meTalkUntil=0;Q("mic")}else sayMine(t);Q("talk3");logVisit(v=>{v.topics.push(t.slice(0,70));v.topics=v.topics.slice(-3)});
+ {const sv=safety(t);if(sv){addMsg("care",DOCS[S.doc].name+", without the jokes",sv);S.turns.push({role:"user",content:t},{role:"assistant",content:sv});speak(sv);return}}ask(t)};
+function act(text,note,fb){addMsg("act","in the room","*"+text+"*");ask(null,note,fb)}
+
+/* ---------- speak instead of typing ---------- */
+let dict=null,listening=false,dbase="",sendAfter=false,dLang=null,rec=null;
+const micHelp="If the mic won't work here, click in the text box and use your computer's voice typing (Windows: Win + H, Mac: press Fn twice), or your phone keyboard's mic key.";
+(async()=>{try{dict=await (window.claude?.use?.("dictation")??null)}catch(e){dict=null}if(!dict)return;
+ dict.onPartial(({text})=>{if(text)micTalkUntil=performance.now()+700;$("#input").value=(dbase+" "+text).trim()});
+ dict.onFinal(({text})=>{micTalkUntil=performance.now()+500;dbase=(dbase+" "+text).trim();$("#input").value=dbase});
+ dict.onState(({state,reason})=>{listening=state==="listening";const m=$("#micBtn");m.classList.toggle("rec",state!=="idle");$("#micLbl").textContent=state==="starting"?"Starting...":listening?"Stop and send":state==="finishing"?"...":"Speak";
+  $("#status").textContent=state==="starting"?"Turning on the mic. Tap Allow if asked.":listening?"Listening... then tap Stop and send.":(reason&&reason!=="stopped"&&reason!=="viewer_stopped"?"Mic stopped (code: "+reason+"). "+micHelp:"");
+  if(state==="idle"&&sendAfter){sendAfter=false;const t=$("#input").value.trim();dbase="";if(t){fromMic=true;$("#form").requestSubmit()}}})})();
+function browserMic(){const st=$("#status"),m=$("#micBtn");if(rec){try{rec.stop()}catch(e){}return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){st.textContent="Voice input isn't offered in this window (code: no_dictation). "+micHelp;$("#input").focus();return}
+ let r;try{r=new SR()}catch(e){st.textContent="Voice input couldn't start. "+micHelp;return}rec=r;r.lang=navigator.language||"en-US";r.interimResults=true;r.continuous=true;const base=$("#input").value.trim();let fin="";
+ r.onresult=ev=>{micTalkUntil=performance.now()+700;let it="";for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t+" ";else it+=t}$("#input").value=(base+" "+fin+it).trim()};
+ r.onstart=()=>{m.classList.add("rec");$("#micLbl").textContent="Stop and send";st.textContent="Listening (backup mic)... then tap Stop and send."};
+ r.onerror=ev=>{st.textContent="Mic blocked or failed (code: "+ev.error+"). "+micHelp};
+ r.onend=()=>{rec=null;m.classList.remove("rec");$("#micLbl").textContent="Speak";if(fin.trim()&&$("#input").value.trim()){fromMic=true;$("#form").requestSubmit()}};
+ try{r.start()}catch(e){rec=null;st.textContent="Voice input couldn't start. "+micHelp}}
+$("#micBtn").onclick=()=>{if(!dict){browserMic();return}
+ if(dict.active()||listening){sendAfter=true;dict.stop().catch(()=>{});return}
+ dbase=$("#input").value.trim();const pr=dLang?dict.start({language:dLang}):dict.start();try{tts&&tts.stop()}catch(e){}
+ pr.catch(e=>{const c=e&&e.code||"upstream_error";$("#micBtn").classList.remove("rec");$("#micLbl").textContent="Speak";if(c==="unavailable"&&!dLang){dLang="en";$("#status").textContent="Voice input isn't available in your language setting. Tap Speak again to try English.";return}if(c!=="stopped")$("#status").textContent="The mic didn't start (code: "+c+"). "+micHelp})};
+
+/* ---------- sound effects (synthesized) ---------- */
+function crashSound(big){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,len=AC.sampleRate*(big?.7:.4),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,big?2:3);
+ const src=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=buf;hp.type="highpass";hp.frequency.value=900;g.gain.value=.6;src.connect(hp);hp.connect(g);g.connect(AC.destination);src.start(t);
+ [2200,3100,4300].forEach((f,i)=>{const o=AC.createOscillator(),og=AC.createGain();o.frequency.value=f*(0.9+Math.random()*.2);og.gain.setValueAtTime(.08,t+i*.03);og.gain.exponentialRampToValueAtTime(.001,t+.35+i*.05);o.connect(og);og.connect(AC.destination);o.start(t+i*.03);o.stop(t+.5)})}catch(e){}}
+const DOOR_OPEN="data:audio/mpeg;base64,SUQzBAAAAAABDlRYWFgAAAASAAADbWFqb3JfYnJhbmQAaXNvbQBUWFhYAAAAEwAAA21pbm9yX3ZlcnNpb24ANTEyAFRYWFgAAAAoAAADY29tcGF0aWJsZV9icmFuZHMAaXNvbWlzbzZpc28yYXZjMW1wNDEAVFNTRQAAAA8AAANMYXZmNjAuMTYuMTAwAAAAAAAAAAAAAAD/+3DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAEQAAFR9AAcLDg4SFhYZHR0hJSUoLCwwMzM3Ozs/QkZGSk1NUVVVWVxcYGRkZ2trb3Nzdnp6foGFhYmMjJCUlJibm5+jo6aqqq6ysrW5ub3AxMTIzMzP09PX2tre4uLm6ent8fH0+Pj8/wAAAABMYXZjNjAuMzEAAAAAAAAAAAAAAAAkAkkAAAAAAABUfZqintYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//twxAADzzEs5g5tIUInJ2AB3CRQP0Ko4LWz41Uy89Jj9tX0QnsnirtLobu+bkO81wuJ1F0ZG0xCkGTbSdWsT9z3KbyZQkyZGbIzaBd5AwnJ4UMTnOe0u2o6f9QrJzqGXPJzrPBN7cIrtyQHWicgQk5Ri57OajmyBCT2VDaWQys2SBNvwxfZygu+BMwf/pPMDOCoxixbF8hFg1KVgcSLMDJlQRAYlQKkZKaFAJrgmsQRdMjUKtOC7UlGSeLxQRyUI32K/dpFydtNEgYVbQSJGW1MnqNGTo9EAkRyfk9UYhTGT2dJtpk7E/ELiekAgE6MjOIGKFDE0kFrj7LTkKyCCTCire+6XSZIz+wX6AuT1cSM3AnEgRD/5RUxYbTIESCCSk9YK4MikzSwC61F2vjuicA6gjJaZ1Vl4P/7csQQABLVSwgOZYECOCmiWdSZMMVFjgS1BgHfmxw6bm7y3Xoj5x48Ki2HzaTiAkbG+/aPTaLFicnr6fxhbn13JDQ/WQIoxOWJz5ahmDl1hhn/phEw42rVzRa8kcUL0jEEBy/slFD9mjbZwo6j52/W0SspGqpW5yEkPT9hIv+y+e/JffiJ7jvdT99IuEEAM6oJoxnPcwIDMIAFP1uKZrL2ttNBEyZPEgMHEQyAUNloPJlU0DBUhLEpQB5ELGPmrc4iTBT5T2ASiQIFVSZ5A8KNmykybGlXSZqI0wpMoyiA0caXkXJ1w2MbCM1CWlXZzsx8WojNHIZy0bLMpqL+YbhKWHcsnEwHPwD8pwjhYRQq+4bL0oQt98oWSjNWHMrSQXFUuMwMvKupgV5ORlrQmGubAp8iUkIugKOF//twxBAAktFLDg5lgUo7qGJd5Jn51IjEkEcfQBC38R4jkBAZCT7ZffLK0f3y2eG0JxRBOmUnwRk3mLQHo+tNm1WjjWC6diSGkNQ1KmF8kEF8eScpy/6SNO2THHKPxsrn2o43I10N1sCovnv/AyxEWH2Uy2GjEDSVpA712UTr31a16XL1W43Npsy6skG4ABDSnDNMPUEErAgeRqkTWptW5+H2vRiB3znW4vEQADEwNpssiRoUlScRgqLJhB5GmmaQIRsdYSkOwuZ41p+MqzVuRtJLLrfbiw2lKbIlYoQKMORAGMi00xkkjXIfHn1kRBKoOfmLl1ZDZQkxwgm6zGyKO2l06v3i3VLv5zS3ZFX/yjng+fKRjbu3x8s7lTrG4DSYkxfWZZik0TJUV3gexNZ0opHWctq+U7OQ5P/7csQPA5JRRQ4O6SHCKSiiSdwkOD0mcAdCgmOtF0xBYeRi5OSaoGlShNNckGlOmXHx1vuJU1YtkCpGQsEzD2UmESIloVCt5g8tJowJVHFlh5dSZmSklv0kYnTVOKZi1pkVoyBvWeiOozV2MvUYcTD/EBbWEylelyHV3JF3wJIT22coq8TAhX/+8Az+wUyJKgRYD0EayCLPmVwuTTbwa18fxnpM8Ejd4aALMkczAVoYaTyFkzV4sK4DSRKlC+Mo8QkWLpHbrVhm/NJBkCG5nZt6gVxGblLqllFdliZ2doqxRFFPFufWhersq4v9unbntnfiOTbUpJVnpuaLXUjWqKBXLXydNsaaBN2bF627DyzaYEFkoQEJAAAAz2vrNhhk6FDRFHpFQhhpeNVFnMAtcdZylBHhQgJwJIx4//twxBMAkq07ES5lIUpAqaIF7LAgsOhIQGSgJnyJlQ6tEwjIDfOtEfsytjEkZCjX2WNkECm7FVTU7QENUjIUi8N8F6gWpJNEbWjSZCZnfRQ6HEzd2ucPKt9jclPyycJ2qLo1GqpOEoWYZXi0xuRVpNHXSmnjIrQX/2msee+eQOvP1+64wTQLFSMNMMYjJMhkSKQQI7Q00+QsLloXCAWjEwGehE2DGywKdLrRnaJw6NseXMMPRpDq3r0SXFyHA6+qWO70DSlc1BUu2Rlw4ileyucTNu3Pl3oUSp/NhfVIVn1scdlt1tnoe6YFhYhzLWm51Wu1vxcqt+8P9NsnYc1xnHlmuQLEKO7TdHbY/aelh/Y+1X+mlQEACe/MoZSJ2BQzGvMltPFWNm7eJep2QAs6HZkeQcLQ6NIDov/7csQSAJNhTQ6u5YFCKKmimeMiMOEssUH8vQHZ9c+cWK7rYYKKI1jlGYLX9pdQTlJ9Dy6LG1zdmIDl/Xz9cXbIHH66E7RWoy5ei9Ct0cS1Y68sTmx/T9uUnFDkoLdIltjqmrYuNYXOdt6aA7SL7zAs+dW+4w0zRCbiwqIeoWetvu1Pi1Yro3UMRSaoIoAZoEBumC0DYNAYJ9KTYSqq/KlUvgt7V1QfMvxbl9LLZW+zCDhLGhc6CJrDTBC8ROOTLWEnV6TQBApSLPWQrDanc5qJlTJYlAJkhzBbIsNjBrUrPcuSw2CzuS4GQrUhsCETMugjHl0dSOlRd49RlGuPXhlpXKpnisbi6XQmdQpRoepYfOzRmVO1KjLV3M1nsbFOGoRABciFoDnQvNYZYAUlXFAkC4KFBAKiQSjg//twxBGDknlNDg5lIQIppyIFxhngKhUitEF2S5yayNsqUhAbIEJKsLVJg2kyTMDyFFKapxMVDjno8ZWRJKRXchFK/bJC0EBUBTjSLSpjlSd4wCKwf6p5FATpk1H1mK6OHYRwOSJowSuOtKxhPBLKiBWJNRlG14NEjCSJZqpIl2npP6/2/7Qg/zGRBkFg2YjCimqwsTWY8zF4fiTX68uvNHnTgcCkLBGWju6+zfSj5nr+ryedvVVr84az6K6IOFCy1HKNgOZpFdDrFzBoYgabRpFLOME4ijhPXSMMgkMFthOydqZjE0H0mBIKNnAuYpyNolJIl2mmDEKI0YEpRtWpBg7JsEuDZ0QhxVNo5S29TQ3VAE/UOOBayYMEiYRAqccMJePTSM2d9917R9FGQqA4NLioKAgI0iXCIf/7csQUAtGBRxAtpM1CRqjiFcykMAihVaSrKweOAeom8oCyzjgIEoCB2NdOzUFpDu4FJ6HhOqSHtbgEgFlllrZG+QQYbBLDyAYg6+6UmoyJLTT7IFyYdo4MX0UzHo/0SIkkU+ntN8TKXpDFi4MoJEK4B9UYTpH/dhVB61ZmbCCdCARsISEDlqKCqbNcwh1xVAJFADQ3VHASRh0nLUPhlYrAKkL00NHQthM0kWkuZcY0MED0ZOufWXWLiollE8+PkSEWh/RRHELLSTajAlXP4fIXsdb1BSRVSHajObJ3SIL7hxhHJKaDYYgRQQw0j7uzfRJ71DzOe7kjPWbaisn5dLqhJNSlnNhDz8YvcigAAARwV1GGSc9ZYDClyE5sLdYGhUNxOVN7DkTdrkq3OyoXtiJqZMSJTtukdJNK//twxBeAkPU7Es4k0cIKp2JZthloReiYW2DDmkKKzMDormQsswWl8YWu1KyenWmbONNo3025tDMnDuIKk29JDLQsmCEGuSxp02F1KRAHitsjupaDQ0jKPY3CGFZG5xmWrxtpdvm7iTnzbKxA7OAYAM56VMmwTCycKApZ+Xg0AgFlLQWGfERCq8THz1KSXQvOiKPDfPwPe+gJbXsgWTskbIQ+KNOpoJt7GjYy2MFlr5pCMQLW/67PPxnJFz6JwHmrdmx51acFKOVR0ZLIH2IQ3y/PZ5elW0O75cHpXhQP5xizNR/sDCAOSPoeeOkDtb2G6gEAAARziQJgQXgUAstswhb0TXcBlUKnLgbyEeOhCG2b1OwFU+cqMW3E5ZqJEmgS0IAgpyk1kZQAAv6s5keNOThHSKqZgSjxpv/7csQkApCVOxLOvMeCHCeiBcSaeAk7tYZBJPkOjmriQ8Gp0YWmegZtO9VQEehOpj0ji18hSkuYcjpBP5LuY8wkkt2tHT7+JlI6/fRdpdcSK0hMPegxq3RQdAgEs7kiET1JJMkU6ijwRODZ3Galb5/Mtzj1DDCTYuII4XiWZsiGEchzpHSM2ofph61E50Vm5quRLxxaqipNYVilX9QaPILWTRtWraSCBGqmrqDjMcUlSKSiMjOsQRdr7HJTI5OgSfTnZkEuXMw+lDjPovJZOTRcpetf7Rv27F0RAAmhQEoYbQDRgXgCmA8A6g/10oepF7jjcyCNcYkJYxGyg1RHjWsG8bjMQQDmLakSyTG0En8mWa5oUF5iCJxyZI6upy8Rinf0WUUhNFpuU+6mbyMNKJGMUYu3bz9Zhy0M//twxDCAD7E7FK8wyUHuqCLlxJloYtjjO57bK4nFpGmIJSdLRWjza3NtPnq6O7V7ftAgFAEAGO4XszuBB0ShgZQoSGUth9hTuNGloeBoXIYRbFcWUCAmRJkbTReQ0RNIiXU7ImO/cJpfpJJ2M1zdLSpiTNtyeWztjfVKXx8PmHNBisZG3zuV6nmUeVnd6or37n8t7fYd8w55y9Z3siWYZRRSuXte7X6Udlav3NQqBAAJ8CPJigDIQUAEA0s4ga9LhqLLpaa8rELHa8hlTiw/KqMjU0AcrOohAk98l2poxA+vCvSGLZl3XjuPmbnITwTuwcxTjtkGKDDCiuTpJQaQk4iSZHFHcsKej8n+zRrUh1JQrUdoSnzLor4bdYUeTIFkq5ta7W0s5FVmpyQW/b6Xu3Uti9YFXIKAAf/7csRFgBC9TxKupNFB5SjjJdMNqJwuUxjqJiHAwIBdZ7I27LojLT2uSWpATTgc4iHBxLAoJFBJZqTAFUqtAwkGdKI0kJa4MaI7OgWAjOmkVBqii2mEVOZlpQ/TIgqIYRQ67EQJHMWyjqgYhJkWeQcpwc3VafyuczlkC2sepkQHZsfZNoI0IoZOVQIAAYdhhiI8kxGEILYGux0kVHDVDp/HIW3NpHR5LiwflY0ZhOGBxxg0ybG4dRLNxkTkiMwkyCjmx50FoNarIlLeDSxxGzzeDhe8XqiCIMM/fF9RhSIXr2T6zzucOqch7uLVBblJKT17eyoRIdL38adNU2T71OK4oeDJ5cUD0J1QNGRloBgEYNCYJAyY41Lm6P1mNRSJNTN0R+1rTx7OvqVJTAIciWxBK6e6SQs9ZF30//twxFgAj4VHEq4wzInrqOKVx5iwJCgo+c+ts5Lqc9jyKjomO4slzi33DunJUN7d2OUkYbec8k2U6kNe5Pfu5vWxlGonimkZEJGMk7nzlbjbl4bmdBpJg6kGv+4Ji0FAAM68OBQukoUWutpK1z6WAYhS9fN8YhMuJAguGEa5wmjj3GTzbvqJAQiZ0noCTJWKwUY45CNewjcdJWUz0r0eo4hDokwjxgp6mquYgWaGCwQtj+pxCfYu0gRNKiAyohjQmRbXUd7ch0daduC50+1atrLSwIfKAkAAGHlII1YjwclyvERAIXAQUDrXsvevCGGlxqVUT6DAUEsIAOkB4a/DwQZRMiw9hW2qDbMsYbWaj3PNj7uX+Vl+9Gji7iqYddvxUWkpe9bzxPXcacNc3PEx381f0+l989SlDf/7csRugA7NSxkuJG8B0qXjqraAAEFQMAhEltmO2zyXzP0KAAgQQUYUEAAAMfIQzaMjSTBM8iwNT4Kexq8LiIBGZRsDQ6a7LJmISIogoBmEALDyKQKFDdIOVaosH8N6asNPG1hsTvvWHCBxLjO2XsHaK6z3Q4pSj+wxxF0PFqWTlIiAwVxWuOxDaTYYdnEogTGclUtorkKiDSoDzL1p7q7Tni2Ne3ax3lPTfLcpwgR1EfEO5dMSuwS3r69zG3+d7U3jfzsS+vaZe9UOL8f+chidhfJZZoJRTa7zPHChy+tav2Lf+69blF29R2YvA8s7jz////////X/////////nOfg/E3bqRixXtlDn////QD6EHkPGCAQDAgMKqQk/M0cYEIiBk0JLECoMGEQAhDgi2w44DHwgLnNdix4//twxIuAHZWTFznMAAO/LShrNZADOOAoEQ1lI7nwlSaThtEC47S1/sgX+6i7012CCcBzso8LqfN04TA7B3ucBB4DKLsUqdFw52H5TKmhK1to/dNIh4At+mInG7ktlVqPy+Iu4892atTJctrxflQYt88K7JzT/01vC3R3JbXxlGmWIbt3EjExFTseWYwzu6la7c1lYtUFJTYdyse5DB3EbRmEsVI3dlDqILzdBlane/rf4z8osWqTkohyxrAuIyl+oDRXXRC2TPC47TK0X5qZprkq3SuFM20f/XVKoGVQAEXXejyIzKTU2QDhBpa1toLqLUaRCad6ZZGRjmBOKhESpwqVjQhoVHHdsTQqS4qya06zY0k2RU0lfpcfKJcVMHcHKso7xdXVVEfHrS9VV3U83XFdbc6o9U2sdP/7csQvAA41JVM9hAAzp7Prqp+AB/Xr4sNNBUqhbv6JINHYiBoGgqCqpdKAAlJSyD1EgC+JcT8vMFVnOaR/mAuGJPs77UxXwp7HdZ77vtPlu3U7zdyxSb3L6Sxv8MLHc7GF2/9JyJz/Kev2UUsjltA+dC9Em7L/mJyjfyDH5YOnO0OV1o3L4YimsbdqKwzKncdl3mku82Oejqg7S1/NAbBBsYZ3TxFTej3TTrIIF61yVxjf3qeJ0tJD8OReHIbm4eGSIKpbIJUuh06GzAWlPesPDErhiPy+bi8rXmpe/7dFiTtBAah6dap4sqoXwiKt7B5Mw+BlAIdf9idPJGn2mUOpecuG5FRVXwcSUQ6oG0+DH4CKUIAIDAQAJYJAQCJhVbQzc0uoYwMDgVZUPNdLlodS9Lzuw0RiiGaQ//twxBOAFSVxV7mHgAJLo2xnMPAAJvltVZB44tRyt8pO0otk6so4ChUGlYrsnIyKR8h1nJn08YFJVqWYLg3QFM1bb4r2Zzit8ieWbx82hRqvHKPC1o63u4cGNq+LVx84tm33esLO4HvTFaevzfeb3f61PnONy73SW9tb3TP956Z1/7Z/rmLWuM6znHxnf94u9Vf7Xm1GzbAACgAAACgjNUPw4DfLUQhVM87Q1uMqUbVhcl+1hNyyVJ0v9gfB0LS2wq8yDHjIKsHafQtjLuqUerUif7K4qx5XDyjyRwpWutbiRoDhHw3NqtvM+rXEDNabrdwrdyrA3XMKb6tvcOmb1hx4mt6xqkKBrdt2reuq47yJr4//v80tOGgVURMmUqXg+aq5AROdji4FlQ6AJJFSrgB9lGD9L2aKIP/7cMQHgA2pOWL89AACl69pSZYa6XqLEdzYeROk01ulA7QHbFRgS0OBGIch3OOIDiMOZtGsXi6SG82Uaipi/iOmn6ZTL/xlz3M9d9z4z+bX1+Ya4F6num4+qle/+o/9tU9maZMUaIsQkUrWEyrDVR56N+YAAB0VT4rGQy1BfcMDWWAmFWI6AIgmTLkw+Mgl9lMW6UjqNaYQma4oKCflnyAppkFl8X8V1InXlTgwmg5D8pNS0QS3FbGlUnsW60zKqJdzrUCtDp50VzNQdrF1vepy6O2rmp62xMyzEEw7LlbsrrdJz7S5ccxeejgiuROJVwXNdFtq2qc3/9v0vsySqzrNzZxq7b2312lFGmJbkx0aY8JyN3gMlyG41QAKAAAAABAFI5ygM0YpAhCaebQBcZ1ZQz9NZSlIVHD/+3LED4ESLTFNjLBxwm8za42GIXtQRbkZQ4pNtwsAkVgLk1BA6iH8Q1gpGa8cwuNQLm19SO4JcDhmmQHgoFYeQOg3PnT9t+H215LKw6Etc84XDkS0lUJEo9Yhr6dt9/KTRkQxQt2kLoGFF9yypC2Tmec76XeeV76E7vAAEHO9cvydcEPcUl3ggAFOOmm2wWBR47uhUYGeutvbLZSIuQ4wDjUIJQHFcUiO4PdjkuOhusOfLRiPgLmgfQmghIfFlctanNZSMFkkD8VKH3TklCw1CiA+GisNya+9Q2sV/ph4EgZDbzPJow1h9N8mCuda5vkjpFUOLQ6Ga5Vbw6JDlcOgbCOAFZii4tYnaVhkOazjy6tRVLU1hooHxK13xlWKtrIqwtMqAAABdegswQuAfhraawMSnIXnTFUUUf/7cMQLA4+gy1RsJNRByi0qDYMKkNUdQaU1FQNJQlpMu/B6CR+3YUyXqyeOUj/SkxiSENOEx0sCaAVIAnRTrBSpmTUpi3OuzzEzKw43HbNaNjTJORvP+8+TpOJHGEjRaQAnPLulhYWlnaDWksGrq6QEIdAoFniEKiz6JakO3sBIhhRpjEIDL+EYBGpIMEmDnJ1K2rFYCtxmAVM03B4XNa9WcncKo8HemhQQC9UZAqkuDJF5RX7XNZHLcTZW2dlcimR0Nfdtb2meZj7sdutlbs6pOQCVkea4N2eZ9THb6m1b+VuZpUqzgjIsh4gyu5CaAAAKqM0eAwVJcwTAVoGjLFBYkCLUdwaFl5y7xiwivlQioXNZb4p7MDaDTqmTpTbquy7j+xaAHJcGHIAIlgaQX0Krd5qla3k55Cn/+3LEJQGO2Nc8bSR2gaKeqB2UilBUKj3FrNWCj6AgjYtS7toe3lseXoesHo0BRLyIlhlRZ6W8FXBMUUg8LE4p/6UFLKZ8J3Xs/JhQQK5ChiwUlS+T9XGIA2Ku3QxmKszfd7YNk9iIp7InKJWQsxDJ+8y3JpFGQA7qTGOz6O5lnkWxCNbbscUUqzL5EoaWRrNdkvVxdIhz8uoRiYo7PvDC1DC/X/ZGKc9+7RVa95Rpm8KiQRNKfhPdYd+l1EkLhaZFUyHscCaNKumxGk0oj1y/2s8N704WlrwyKwj1k41VwnSSbJqORrvPJNdnKVc1f+6kaJTKyl5ls0mz4y26lufNq8jv8f/KbEv8/g1G1nxq8/7MpBYTJs71BMD5oUlDQygJP2rWImxaLGaphT1AMbKonHvRuCQbQXmFmf/7cMRHgBAtO1UsMSbx+aSlhbYO0RKQGdlgKOCQaC4ALEZIEA0VLAEnOjAAQhR4uzK1/OQ9bqsMRHdVyou/T8qdUTEXipnjCAEXVT2gVORCN7CKWX0OI6Pf1WdGVVq15EqZcCXBF0UzOXdS3WyqsqMPmWdWkX/lZ9htO8/Kft3/+ieUHM/pDiTSaSbkjbCoNFJKoONtURYFaThYOPRf2Mt6PViSQSLPJiEUDoP4ERAgWsNUHcpHxmRvx77b6JMtMkOAqF8yPCuBAFyQB8RyYO5MN0SommyZeJC88VtRJIHj0Xiw2SoV3jEyOSkXzhe5NHncbpHWeaZttJi607aFgMEogbQBVrztcqOBBzK4y+aOVm5gJQagZ8MvCkQAMiqBmhOApsa9YcWUbkcIxZmiaU6S4kQSSaQustj/+3LEWYAQUQtZp5mPee8X5MG9JTirldSesCuKw1aUciMBSOBXQ+pSvLG3dwZJ5zOtSjFDjyEhOssMrEQKmfIVSi/8tK4SntNImt/leWhYCqAeB1qnsCx5KK1DlPee/WVVAQ5wsOvVjFhkyElNbMxXT7UEBYoMSBAq9jxf0yg0JC/VGKZv4BZBGX0VukbIiivNBANgSH4snMLJyXT+RLTvrhDAeFYjjuS18Noz/VjBMchhSExZt3sWOWYWdefv+RTSaMOblGFixwQLQAAB5fPuAGvj2R3Nn315IS7//6UBAfMQHBMpiouZeLDwKXbAA4ChceA1/lvkNmtQYk5Q4uKxN3WtYqJRu5PIBirNVi9Rqwxbcgb9M0SgLAiieeaKxOTH1VOPWORJSrbKybzUyRpIdzSMT11mU0WRI//7cMRsgo+YwSYt5YPZypslGbYaYFpwUajJZEklSXmVcyFC0H3jZ6VdVZKqAIAAEglIw6RZMDCABs8uIeAowXOXyTkd9YR+5cyaAnKlMclkae3AsMBGD0UwqUhphpwwNihx8zwpptQ8zyl1tDdcNKRnUyv1VzzbacDdrmu5UqBCCBsRCEkLAEYID4KqHkIWPlQ0Mbmtn9dfp+lYKaSZ59pIYmOjQkBAQAizSjHABOYaBH4et0maJ0skZfagNh8Snm87AEOaoqZcdiN495tyjJk83nUDOQALp1OsbD5kpHVLN9IRXTJD3X/S6WnIR7+35QYMhEoYjzx+YT/sp7fa2gAAI+k4DC1oMtGoykKzhzEAwm0bY48qJaFsn3HQGMDIAcI56Na+kXWXtPWXXj0wYjFAPJ8ZIlhyiYn/+3LEhoEN1MstTeEB0Y+epQ2zDlCSjtEtm1Gk5ZxTmRF3astvuTWjsOil3WfetefXhs11P8y6K5je6buKlJkTAgOGizyDUFGAVwbhGBHaCX//FQUUCRjzAMMTMMxkJQKEBYIl1mqUg8GJSFgQ1FtZa1Boj+sEX6uaK0+Ew2ygEKTdEKCTakUFu8ZNtybu8UVg5e7on0IhB3EmcZQWSyXMszeo58vTJLu2SZlGGsNg4TtDQQBwLFhU7aVPSbUUbNVxT7XtYhUAkkg0/eyTJhuM+D1pBEVzdda5rMaTjyJaqxIh33lkE1B7/OPLwUYCIMWmYic3miNm/LvxzUn8Eu0RNxuT93SUl4qCn+GnyalDUhZajA0RCt8WMh04VTPWtccJkr9AEQ7GseG+3q7E9tKgCAARgO25j2OIBP/7cMSvgw8A4RxOZWPRy5ykTcSOICQBBoBQOQDs3RXMJwIQ1gVexfdYdxnDUsh35iHWSkpiawbWkgRigiVNdNnz2c7tATs9hLIK+qtzNzM4WSlEXNumSHtoXq/5nYX5fk/Gr+ZwGdQv1NQRIi0sgD7UmcRxb7s8rFpwOs7lAAAjHa8ANUpgKHhj+J5hQEYACwFAMYChWFJU1RYICGBDQUAa0tkvCpnCGWpVQzE3OuwW1y/Conbf2dnIrNS2Dk0TAV+JJ0tYaWHASSBEogT5pMWnGJomCISDS6FlGJotc18pnXZsvYXeeVlsz8iaUcal8OPeUy3h7dr+u2c/oiJ+G76a+U+a+U7El4Lgi2n0lID1LVIlElJY/WfMbUAh+MKJTBT5LtdRaUuMAhWOmEBbK3lVuUHiyJiwDNb/+3LEzAINHJskbmDBwcqhJF3UjiAefhpbVF+xIUvq4C/EUDiK6iuMNWxdJNWpD44PGT+79OQnWtxrV0FQWYWDqgfB70bcPmKVmcbMsWYxGQUQEUzBoE8X+fbRQciV8pGFkczQc0YgZKR1jNCmxCjoaZiEXWkf0oDw9QIAkhFKju+cyuhUDAssb0XAZ5doiAkvnhTqLALGGkpepiP5lJnJUPaBeVfGnUBKVoVjRGIUoUz2SYubRLIiFRVlO00dWarLKnWUmNzO6n3dY/0TdOQxIQO2m05Ju9tLz1NPsdymrvWtCEr+EkCRqcPcH67VG5Da+eKKI1M8xJ9zgWLmoVnAGGERSpjpouAACCKd5OZiA5GID6ZdHRoNOjICCgIwWBxQcMVAmawAtCNJpqUrZV03jkTsOyKNOrDEKf/7cMTwghKNSRhO5MfSMKikHbYOYORxLQhGCUCCk5rCuaKbdr6QTN8jggI56RKHFU7jJHs7ik5TYJs5KcFrQ9lpdN1qxy5TUS3NgolX21JJ1Na6vMWSsPI+mmvkob0k0XxV1zR5DalbD6NqNxNlP/wu3qO1zBRcsjvMSMlVAE993jNNTMaAM0GyjdauMSkdfRCAdpQWaNMVOsdTATq7yzzYmTQ+xVlbN22eHrlQOuZkLGG5AS9myI6jRlFQtAdIHrtRMlVjRah0FyaJg+WVPk7TaTGoIoEqPkT9224zIJjpgl2zCsoXpTroV0KlqsGYlC9qLTMTTPsM7OWn42gbm/I0rp5jdtNRVm4yqmt8963hBIsDT/o0nwAWgphDCUQzDUAjCsMi+g0B5UB4wbAZehdMGgG4Lvuorxr/+3LE8gIRrU8e7aTTAmemY03MpLny5y4OQByIL0ElB6UCuORPTlS8Sl2gNB0cvAcBIBA3o7dIsdtAvPzd+J2Yc32TNM7PJ4DPo4Rrvd0ly5HrhQGkVeFW50CFBWGHEASEO/fc6UcKk8m0H3L/O3u/da6G+qW59dAbmemRFb/rpQBPvBrMgVMMOw8MpwDOahNUVBrYwbY644QiSQuSqHEHiRv16dxjjKQZe0MGDgm85y7EsnoEbQ8NBOlgNNCjgPIXVmaTJMU0BXjSKYP0QocSQZl1AXMMfQ+bsQonzKjD8Q50u3SkQq6FJhDnOKnHNocW+jEjYuIVlU4zPlOwtURbXKxOjV1HcjfbVDFZVaeUFWrCpiz2zaLqVWsMRhxFgw4bM/nZYXeQLy59MTZl1Fmt9w4r2Vq3BakMa//7cMTwg9MlRRQuZSXCNqXjAdYZ8lGt9hRtQY6hN1DJA0y8BggJhdJK4aAowFAggAJdRekKAGmI5KSDBnzjBXHAtDcCxAUiCX4ViowIRUvik/ULWC+hJy1qWBjKDfTAYsLw1E9/PCi7waWF5zgIrbx2UiO5KLYsidVkrJkK18TKKN67BxeMh05s6HyimaKfIQG5jo+V+HjcjFeGudD1jlQTCb/+L0mFqgQAAaYQKRhxiZGEYCaYBgEAQAQTAoGASAiYAgBJgHALuInJRuayBAxuL2uk47fOAnLceNvnsZRAk7ATNqSXuvMMNdVmUOySHbViljrrJs69YwTlIrRx4hJ0xFBuHa6NZEZB9cvuWHsarNCPBfvqvXonDozK5VKb2j+VXiacL3E62bqDNpWpYq2e3MK3OEOHa1f/+3LE7wOYMUMSLunjwiqoowHWGeBqfPUP1bzSRRX8WJ0mSwyUSdTIiJeqoIgdQ6/37f+MKcICAkPEgVz+lhMnycwEDgMEDB4ZBQeRwMBBICApCMdAKWEuUKR1ediKjSsaEalBgAAOoBQCimstLuC9l7GsrHbIpQux+Fg2HyjUQgNYd0HceJ9FiRRn6YbhMMeV2C+dCRETx4RDmLWw4BoXx3CQGhmPIHzxgipxDRkAbnB7ykwHz1iYOCgJasQCwuUNQK+QHbGELZfLlDv2OTfMrCCzSBsvcJlijkCdmZeI4tT5RaTHqJHpM7p7BIB9/7RLLB0FAgC0fNRpCFjFpLMkkUwgUBGATBILMMhZM4DBcFFYMGA4CULxkAF4WXswXsvYFARDJpRfOB1hWpKGP69zwMTcVkDfr9Y+7f/7cMTbAdb5ixSvMLlC3ShiwcYbWMGOgv8uCxhr74lpfSg1FUPR+S3OFollIwIZwRozJaUB6+FcgI2W6Pa2+7p66vhyD6u8dPQoFrOoVc+YWYHGGHX8h7PYkWwi3CdMwQknMDi2Rbl8YUPGEhReKoTxbMVb8Ofu8mpQkMgEcdkEYHoOYTh8YsFmZLiMYhg+FgOBAHCwcCwlGAIBkoAsMhBgUAKE1MtL8lGDGrDLTTTFhkJGpIFxBEFhyhjDF3vOra7UOSSIuG95fcChTieqOLsdEBDTPjrTKBd7OIq29qUO4+kJpYxLfcB425x52KK0/8cnXLhSmC9GRr8a3AzuN3bdNBNRc6kE00r4MnbsqjE3IIbryrPVLd7nbpNfl93DLK9nfva5qzh/Nc/t6guZaywzzwr5fvPDX5f/+3LEtYAVtVkgzjB5AzyqZAa7gADjq9j+r3cMO919LDbW+pQEi74AIIAAA/NoBZMJcZ+CMcs9CsCY8EJJGbGoAEzOQZqYQNqAdjZctOxIhdJKxLxTZdZQhJNealixEYyhGDT3fToCCGkCeqHBQeAFVUbJHRuCulQ5EpOebbvTOS0lqDqKsZrLGPsgqyOQwAz6H3Fi8FJzZPy9sUfCVLIWPE3Yj764w04LjPjDjlPW0F5dt5Djrz2NTBh7hxdyKK43aLO8019Xej0YoZLLM5xYskjEMv7bmIpG8py/yr+EibZ92bs2r1LEtllx1ZYn1SNafuijsNzV3mf/rL//X5d/7Of////////36S/9+oRgSYQCAAEG0B40lHSDRjIAYUIhYnHgYxMNEIUWzIAwwERccOBBYLBAoIgy8f/7cMSJgB0dhya5vAALmK1mVzeAAJxl7yqck2WTAgVdoVsAChCcimplUIQg6IBWFskRy/CU6pASVNYLHRXXygFhiknTMghK3Boayl2Q6rprbIYdjik6KX0iebqYrsUecKMuy7NatXjVG5q8X3lz99twy1t9mWQUziKwDTS6UVaKPQxEXfd95JJH3cfzTjSyhkFytAESndQ1f3+NaVRB0VMHkhmLXHVfOSz2NiPZVu5Q1WpZTWjUPfhj3meVelm6mFrDHlbG5j3/z3zHv3BwUBrtGAAGAAMBE8zeTD4L3NMIgxChgFJTMgcMOhky6pjLJADieKlQx2YguTTAAgJgWXmEACMZdNEaABJJ4LsBhINXgEjM6eM8IDAIVDFBMOZ2CRmOCAADHAJeSmQMXWrIDgipVugYEttdb+T/+3DENAAcsWEeuc0AAlmwaGczIAEesEsE9a/InLIs4Ukb5MlSpkr7tMg93mnuQ+sTvyl6IBtxiXM/gejcmMyqgkcGWI+/r9QzLqtyx2VxKH3GcGNWew9IIKma+89XrNiX1ZdlUvSi5hqzFIdu63HojSYyrOKTEvuZZUdWzZ5VpL9Pjz9Wcab/5r9///3/+9z9AfBYAgoYogAkEAAZU2Dh3zHopDK4/I7S61OIrXmpA5bT2J4uHRoB6CS3QTLoYwGsHwMeU5fJ80YG8ADJkDFloJvYuM1AWQGXBoA2AA2CNf1ppqEGG4y4xgjIOZ/Y892cLDwy6HxBfQoCbx6v/dC1BsfAyogmITkCKothA0v/1N3tlsskHOk+pI0TKhf/////N0TM3B08li9JKAAAAABD6GCWh7naD9mH//tyxAgA0SC5R1z3gAJtH+ZCs4ABpLiY0c+CbC4nKZA9RgjyBzI44WosZirLCnldY5UQnijNyVXFhgphyXLIzp6C2vXjC4J5HEyLi828n0xPmJW0j+VOmiaKhj3e0hQt3gvlcxWo+ZmZXPcg1DUYpYaPIFAaPVB08lSw0IQ1F+eBoOf6SrsSuErgZOg0HTDVNmgzBgpAFhFGErS74EDElmusrUxEIwwCr1TRyhZQ34FXicHqeDjqX1Iei9AoMggJFMZBwadyYKcmHnmeFwZC8NPG4lGpO+z9QDDEtg7Jgz8Q7KYVP2qkdm8qtLnjj3GW1alNPXM6WU0kPRq1KYzaqxmU35dPX62O701TU2e7t+zq5hhTW6muaz3lj+dhCxCm6hl+95jqiZu6FdCkJjm9YyLhoq1WNCNQE9T/+3DECAASSSNjuPeAAiWfKkMw8ADkGKDKugTmgg0JZ7uZso+dUMbWJg2vzrL3eOl2dYOov8fES892xQkvl0rpYFbR9oae7Ery5o15W+pN4+pKRolW1egwqTahRIlqa+GtfMBUnCrpm+HuFbWKVvvOf/EgyJ5Zc567x84t/j/FNZ3//6Zf5hxncp5JWJTv+hsPlHAMMHTimGN5BQ6WBYLS7LmIcUZlFWeEwlcpiJvMkBUBDS3GmxBvIqDRClqGhiIUUpe1gbxMj9OBrYWxXsLKfTEzOWVc/y/hNM9HCakZzb30E98Pb+sRnePH8dtw3M0K0S28Yg1pAj0wtzxNY1Glg31Lu2703WtP/G/iDHLFeuYvggNFkVI//uH3Af////9yrcTjZSjVAgDAQCAgGQE1atIRdTn8KWAS//tyxAwAE2llcbjGAAoPmuunnsAAzEhKEpOQCRElKy+ITnwTXD6jdcwjkwcBrF5eZOk+wnK8RxwWjqFdo6qkP6N5Y4KyAP560pWuuVqzt4Nyl08d86DIpap3zZrL5MB4uOIoX/+BDtJdnm69OW+ZleXDQKErzyzaHH5ddrvb+LdmZmZmZwsGDixU6vdP1ipZtziDG6NL5nb4kQAAAHXJimaiwMZe2IdzMXhTDLIOoMjjL0oiSMNHQSUVDllMlODc5Pi+TICSfJiyIheMxBKsp3eiXQlV86Psf3nlT65G5azNIkbdGVcFLUvXVtdiTRo4aRWWQ7Pt2PL/Ry7RKGJUsbBoKE0tQBRVrYgB54UhliXPe7AIs8UUOvm/SbXVgjJBEAAQAADLkJEyYiQJAnplmicyNQg5T7Vhlo3/+3DEDoCOiRFj55h0if0kajWElqA/G6OYTS9cXu1ysWitVrBk/JIsiSsjGWaVXgsj6lgYhvLjGra1dc9uRS24KOnzMz2y8mbWhSb6X/r3OOWSBhQU5m8XdGpnhPmzS4u5/PQ/v9JXWc794y7gAAAAACcJ6EI2wLgbZrziM1ij8KMtOeR/nYUuh+fZuxNTZ0o5EZ993yoZmUu6wuIkQpDS6pAfRsRQssIjyKW4/5npE4z1FYMIK3qy23OX2mzPKVmixTGrZ3q73UiEnMxyN5Nompr6FmdFSrOAwXYbdEBKYOrexqCcyNuJ32vexQEAAAAqL4ZwvtFFlqeQtl3CIQJAWfXm0BryVTpvtUW+6tJEh4QA6IQKKkYMiUVihaIeRCYNH0QPGxQLlcWtlpJXGmIc5whUbb6E0vRS//tyxCaCj0jfSuwlEQHinCgNliHoNYyBeKmpboY+zGrEM8tJKx2seTUu4SnRY065adpUBlQ49p2W8G3Z9+4S4raIwCYU7lt3NBU6RAEDMMQQhISXiXUXRbI/6RZd1/GDVIA2JFQeIQ5FQdmlRkF49U4RTpswYE6r1Yz5IeXtLLUxI6rIRsOQkVXezDlppOKjHaKO4G3qjOv3ayyQxQt8UPNyaQILllTQssd0ChtLVFuVG9MNVLU17UrZKgAC4MaEyFfG6E4IgTLIwSxGEQypY5KJiqC31bFFmmTrxKKvBQHw0CQyEUIjFIhNPJmDRkhZJ44wrUCDCEYwos0NoGDqoTMlNjFSlsCclUkLUpG8temtfbI+H3L+YmGFJvL8uOX5Zs5eTBjIgZ/ePt//1AAQAmUkAeQqpAbSaif/+3DEP4GOPTM+TKRwwZ4RZ/WEmhgaVSUTDnih9xZEyhpzLnmTWRgV1fllMih681kCoZXISpI2oaXC5D5xsuchGAvvtRWQO9pKjSg4uyIiE4ThtZYiGzA8Qg0cc3Qu44OmhRs+hInSRbCfspV/uq1VNAAAQFKeBnwgmlmS01rRZMdp24CZNFL7aw2+jGE4XVYQy8UKNEZOTAmIHJWiZXNRSJkFJSHalFVASo3dqOcZgJR8OxnzotqdW2ewNbotr5te7lfunaj1PVEM66OytLRzmFNOMmpk1VFBjKUp+v+4AgaeAok9LAxwuCjLGR4U3xhiLTklxgSwdSTkPEDAaq7bPO3NYcmrOeJiCkp8xSLL2VD9I2cZmWAXEqELUuk8facUzDRXunyGx5H0btidZNRdvZcNwKqpevLw//tyxGSBDdlNOuwkUQH/G+XFp5oqp/yyTsiV2tFiRXRzUjM7dFZRIXQAWREeRoRJ2AIwZKA2RIIlsWUAAMD2psjJkCRlDoYAQpL7rNLgqKCASrhEtiqXCebX1K2bJzMHmla92nkcV2mQsofUBGQdHOgJigaANiOQMw5RQNjiIcJCM6IssgcStQzZJs6hhmofsrzDE1JpEbN5sL/lCdEOlzWxRWmVClb8rzlPnf9pNCAlO5WDw3OUQI1QKMoLjCIUx4BLnOCUC5EOBQCGhUtsresRj7V3fZMj8n2XUa9ALMWmJ6v8ns2biSL1AcjqaEZPWMulksOiShEqI/BiIt3dLydmEQVYwPzVd08Td7nGbnUE3V8VKsswnWPTeEUZEWVINKlpoLAY9D0RhfApZAcfLhKoihUBjoVTlkT/+3DEf4OPlTssTSRVSe6Z5QW2GlgGuNgZEkoGKFxRocGETKByIShKX+xhASiOsVPlG9QBA2VtvMOrG4PeWhZDNpk6qQI4z0pdXBKZnR+P33XvtssrSy2UDlmyKA0iY0xTqKpLav7ell8rU4WWJ/A62Fs9ekmi3nMnfk/bdu+1c5rY/6Zw/pSglO0OEZBRg68tNqJwy1KgWCQUSJxZCJQlnY8IKjkUNwwVgQkHT4QEq8GQFhSLiJL9OPNH5JKIiCUX08aZQEhitWD+KvbePyUcoyAuLZysWzRD3aF5er+s4qV+hieZtuSYtzwP+2fafFszSyz/8fu+MrfHdZRqUEqEi6lvuD1yXPsUAAWROqJzcLixf4BAiMyB7jhYDU4fNlh5p1laA5RVgLoR0H2J6S9NEFQyRmYhgGQN//tyxJUDj/ELJi0w1kHpneSBthpgKFCVSdizMr5kUXiyMU0Cr2m3teDERRGLV6k1k6U5c0IMsAdYRihMuUTdomocKtC27zdD/5dt8jNZ1tVPEGaF8d/////AZBHZBBnI8Ci8eCxQWWcmeBQt/Vuu42eHMmfqMgQDZ8vpEB9iiXQOQk8cIjtDSKXG8KhySeKxlBjbWmFY+Jo+GS2F3vzU9qy/RYcJ/Ql65yxiIOECQqsyyI4reT4xDOU3s/LQNTxAQj89hcVyw7uvdv7YL///xuo+oDNjgkgSsncMsAwoARZjkZadDauGFQyztgYWAYg6qtsvbI38TeIf+yEOqR2xC9YjCw0wy7il903GjScDsnI2DVfs1TolQvy50jz2C77cEyHCNqTIcaETkMizJVQuUcTMHxRgbwexcWH/+3DEqoOOkKcoTbxrydscJIG2DimtxQjfUkSOFVPIaD1oYzTNMcGxYWSySOMABUuQEAmbGGK4img5CKUSXCxRIvA6ywkPU6XPxufKFsJgqGZO0ZBGk8QgVqULU7GmuUjH2cNmlcVSI2tfoOW2SBnFKywvLDSqioWYKivRYdND5ETOq9qjunbQdBIalZ5SAiOSPCKWPo9YjVbFVMFaSABDPDkA+hm4WEEYOCiYDeVYpfJ3lSRqXzDeNeYJL4k8K82YHFSl0nVlOAfKDpGMykYKIrwuvK0trMHJxi5foxU3JMCzI6u+tWHTIj3CIC9aZ47mVPiNd0G6TiT6REUMz/yyX1M//+3zp0TkwR7pD51vfFwQEAgzSZDOMrEIMMCAsZCCXp9IARyzWWGpiscXOpnKFFl2NDbu38Fk//tyxMaDzoDnJA2kcwHyIORBt6D4w4HjUVQsmgyWTo6dZIQoGtA4ORFKsNWw4PzuEQrqDWJKpohGSkkdX6kyqzmz3XgifcJ1NmCyIXljDdfEsOL5Ni00d86sv6utZdnfk3dSX2efbbuHmm9QstI4tjUm1Vrji+5+ublcP/X/n/P//J2nYh8tOyjgyo7DFxbMJBArAIQEjCANBgEMAAR52DQ61leCuUwWjw6wVrq8GaqWOxKow+snxmLUvu/J6eMyiK3fsu/IvUBChwojFAbMxFk8kB+hRetJvLRkuo0QRf2xtZHJcckzwaxRFCCveUYR4Aj4c8GAAke1hIvyWuXqIN2rHSUuh2kaZGJSlmp0xdpubasv/LQ1zge8Majp5NBAGMBAOAY6FBgeFCIaeuHmxQc8kQjEBwRDjoL/+3DE4IEOeT8kTbBxAmevo9nMJHnwfts8AqTd5Ui63Ha/FcrmONeXSiZVvQXLvobtfi7kUsPsTcu/Haegr7hIKHWNhsUUTn7gSEjicvMjJzcChITvRudndG35J1VxgRzIiMWjZlaKAhmw5E4qofEIuo6qZ0iOH5PCciukBjwKAyLGtktuoTIACAAAAAFTgoONNA4xaBAcPQaAB4DMGRZCwISHRgcNxVOpW/K0E9mJKAKIpml7ofcRuznKXOPD1FEzHWOq1aQQEk0UBUNASjqItFiZOcnL0FPn+hd/Yvn8jr3L7zvLT22Po7xOhSUs6cEGLO/me0t5DfVjl7S0XgK/bC/I3UoCp0LiOQA0qE0bDOsqGoAAgArHPNBvo0BqwHBakI4LAahEDo/rCqkao7MLbIrpdi4Vy1GC//tyxOuD0lmDHg4YeQJHqGQBtI9QQ1HXph6YWXISUNImTdJsE5EushIUB+sYLLbCMy+X9LWbl2Hy5zoFQGhDafJ6QSEoRakNl2sPwR8ELnZzbGUWQf4Eh7CgztLGgfkt6FJjxWJgTU/pJBVbZIw5164GAAgAAggFY36ZO4YzUTUygKWCFgRlJQODoAYGDKpRtQ1INrzbTTNXRbZ+WqgECYCkQUFAnPhgKso00LTKSjKRFcym4MYZJG2X9CkMkvK2YRspHaRHeyxrzKsbYZ/KBsxjXdLaV/93o2cHQyWcjF1rJfaqUWb49HO+NlolesVvbO7LIZDpf/YNV0bnmukbrYd5nzoAAAAEI9yanehl0/AAGFQNmAwGBBCBgEWoAIGKoABwJRCAgHh+Nv1DEOr4T5YlH0Y428vg8IT/+3DE64IRgUElTjB1AgwoJF20jmBIMAyBskCtYkIi8YPMciKhaMH1x6kEs6Kj0JwuosRPwpK1dyegpZeaXutfr9VfJ2BN+uxqt3ff1bNcrdD0YEEEFbSVFeUVEHwgTbSvfhrk/cecOryTzXWRaQcs5Uba9rWnHKPWoHQ5AE0gljzH6GzNPRQx+wTXzJGVybGBQc7jEQXEgmBgsSEEbIBzgqawcMBNNQV2HagZOQvGOIZgYTuYy4k8YAQZEXpZeTFoIUuUBC/0ZAKqZBAwAYQJBIIHzKUQBCRwdCQjBhLWHTTRUCSNiJaBH5lqnSna3V1IKsh047WH/Z7Ek/YFiq9IYXq1iJp9NzgBmvF4rSaS2BuSsD/teT9aI0rJqEqaw3BxH5bs68FcnqZ0H2ZpGKVynnWTc03O3JYZ//twxPYCEjU/IU2k0Qp1JyNdxhpolilbuxyXuLDMurvpMMTfnKlpKeo+8MuBGXClNimo8u8hmV2YjjA0VsQNLpHKI/dhUC9/mP8q653H6sibFA7jpHXopGQAM+7lTTFEN2DoziSjJxNDlYED1F4RhwAih9zC4SR0fWURVD0WAstchStDaQJWJHkANDADFVZ1nOO5lZ1Wh1USF6mkSu3omrmnh1kAbz+PhTKSHHM9qZ1E8Zn/gu3BvXSkhVLD1iATTOEyJA5UFYrE6kEEhdCQDRQhEZFIjVanAOghCC9RQoLZQMmIeWqLJssfDgSYpkU9jI2QTpE2nkIbmqQNYotO3Na3/RpIl6P7iDs6d8UQAAAAAppug1mOuECYEwSICC8OAswnThBBUxAIFwDCREmlBgEWUGlRI2CguP/7csTwgqAVaQgvcyEKz6kimcemYSDpACShCX1UzLpIarAAMYZx1BqRUEKQ1Dx5kmG+rglK+RRNFKpyclWgmH1X6P1mG/SCSjvFIrobuAf0VW1nY9XcWtVb1VX99NiHaSKqJJV6RgeK5Pq7LJHntVxZmt9H0lXyken+5qA87ZhO2PUXFHS6pZxbYFIeYLJBlhRKy6ziW9/nMOLJO/w+fP713X/4g215Y0S0a1fChx8ZgRJvuuN105f4hbAwAAhnIZJ7EyZkGGpkgKpkqHRjUO5nWUgcQYwDwQNQh6ckrbR+NxwFs9kLIAEQ8pAUX2GiK2ICS4QOctFnTEkHo+w5/5O0tjYHDwOiUWlihACY9HNhYapgnEsmiERWhDYP1hfIzRMsnJlR+KdRQ4g3N0IlHp06jUDxytedr2GH//twxKiBmjGZEO9l48NDs6Hp3DEwyk2Wz7KQwrqrkV+LqwnIivZeYE0dl1l6b9O5Q1KZXN+ctGZsnvp1MTVKwezWKB2JrXkZyq6A0RyutnTNN2ar8oumbszd56Dn3rzrbn2yL+s3qgBNL4INvW2NLGrMMRPMHggMJyoSCONBQIEOXBCEMHdpa4qME4iRguVGiD5JgGhZKIUiMhLAlS6ECRoX4mROShWkqXU/UYYJzkjgHaoDnJpCmhqQnJdC8qZHM5+HNlmMpWMD5wMpDD8ib6JWGtldkqo2x4LyqjlmbXjevrz9WuL1Rt22rcF+4q2eHZmlYTdQxQKZijM6gi0rHQremVuYXKFqArXrIyqN82rLM/Yu2511MomdnUL1VWa54CkUr9B+wO6+7Cnew5yyvbM72ADIAIAIBv/7csRpABl1SQwu4eWK3rLiqdwkuZ3YFZm0iZpeEAsNRgIHBgaDBqgqUOYAhpfq+BRi2SliZMDpkp6KSjBYEr9X7kt1diJwC4kvAKBg0TKBoFRA0+iNtIuHQmwiQIziqElbWmXJR6RQyshisBQmJFZrtEq7wPZ3LEzJpADWGGZsJnYGkjUJXNJebLEyQ8mX1he0sdtJomVspa1IUihVxWXp222Jllk4SJ0Y9jMV4JstL5m//r74eG/epcKukNN/ZRjUFf3t9qo/qUY0hiY0MN4aMsWF4xCAA2r0EJhpB2AjJQ3YeXPVYsd3GqqBoVthLArosnSYbk4DYmwqxQ8A0uhwB0xWmWLHcJQ2SjwUC7bbPH1miohp39jbWSPva+OEBnQtWJ3roGMhW2W3KTxffQhySVSKFrpdPUOU//twxDmBlKVJEg7lhcKnKaKd3DB59Lry+Q3Dg4UwVL7y2x1ClXP3Zf2G+2nbH3ndLL3l+PVLrbsL70+lP3dpahzuNMFDntUCABDmh2zCx8TDgpzEUIAMofMNNRPTkCMogoiq7bQaAsLAKmgcJgsaYMs97mRQWOY+GY3uaB+j8Lx4Q40KEREw/mY8D/ZBmrZyuVtfhcKLbzWq19TtfFQnLLROzWUCiRfC2p7TpEgMSs988aO77C+y2kj9f7LLsBytM1BWYNz/60xtvnaStoldt+rrwxtPMvJqdedynurbGVr4rcuf+r+11Xz/kVF19MnKSwSRAJJABPOEwEMhj0MWQSbgDAAVuQDJGPWnWmG05gLRocsvxAdyytLAAZO0PBNA9EuVJDpQUmUT15kaUx6iS2MazM0s8O6S3f/7csQkABD9GR9OpNDKCqej3deZIPcKs6S2rjcOLbczdzxNr2EfuuXh95DePDRVs5z19LqQKK3C8XM/MqK5iyd7+kEz/8BTgEd+Y5E7h+8OO9Df8IYIAQSAVznEGjJ0tyg+S/JaF1y8qzFQrGHCPIyibK1VoWTNoV86fOZTL65FkyRWW+VIQnokmDBIE/Mu5jHhgI43e1X1Tr6R377+rqn39ooqt/usvHxvqs7oTlbvKicaunUN6efyt/fGbtne3ado809EpOxaQImULdiw+pZFbiT7w6pZVQAIAAAIQGPnkDpEQwIUMkDRgLQuZi88ZWisHRMpdplj6sNvRRr9iwKBDMMHoqMlzlyxyE+tFZDE61AfuRmF7N8qnGcIfL1Bls1ZR9x2Ms96zqRq/uDN0ogMRvWBqQZpkyL2//twxDEAD/kdH02kcYmvqGSppg04/sSa9VNwR5TIXWG4QEKd2CXz8Xf/t87f/MBFtO9sBRgwgSQFzfSQGuL1MdZRWdpPlt2CDuEgfiCkJpgKT4p0OyDbi+IJcouPWOte2lo5cg+Oa/AjE224zD29R2Huop+HYbT5tDTcD3Qembdyn89e/2Gd4f+vzh/2Ui78jWbtN/Dos0dj8brHAO5aAMEEoAgA06KIOqZUbUJ8GoBU9iz7KV3LtZ/BspYKAVES48dEYGnrhmxQKT6JRn2ykjPKTJSgZivPxo4u17pLpIjKZhQ0NpZDz6WhefXevO8+ft5RTUmyNvqZZZ5dyhPkODKHisy9pcj2JuHr/qBdVAklIpQPWTAUIOFn1ZUy12FosPXcPQVW4Jw7EhcT4jhtRBkapbuWKri0Nv/7csRNAA2xJSFNpG1Bih+lqbYNKoCqMR6Pds1nolzWNi+ovFcYj555cMzPSHw/L7/5f5nTDlPHIFQ2dQOkFw4dnjguHeFf1W+rFDzYhwCu4cCCw5ggBRboMAIKgQqqUAKlkpu27F6ipXNpGuqxwxmDMJDUmCCF9jcQU/GqnyEfMLsvCuRrjxKhfbWiouZJOW3qUwf5dpknqIxyaI3w0yhPne2Udma1YHfw6WnO1QZrmFtCBybY+v506wARc1rvf95WrS6Ln4/9w2z9VoT8q8yzaM+GBUtc8BEaAYwMCGgty3jVWZpDblS5c+UVvV4k1aWyhpQoNlm5H21FFphdknyrLEQaBnjAhIh1EweqLQjYgoZpcnEmK2e7ke3OPEpk6HmSuVpNmcXX+46EsJ8oJUEcMzZDLDph/jo8//twxHeDkCVPFg6w0QHTqaNFtI5SL0P3B6f/6QAAMbxjx6M3g7M5HAsWhAGYeALogdNF60FV/QxCzwolpK6LyBYqnrjlbk4Qv7G0zC5mN2Do9g4lWEEoMKiUGb4vHBDhURjGPKLHh4bpGc0MPIscu8XKXsXtckptXKcaayHZgliYQBYJkqUh8gVK9qb7LetRDv8KDKothIpjDIHgKEpgwBZggASlL5F/33a46lGodSM+yJ7jTRyN150Iw9GwjCU0mvde88y9VFyZxwYdxatHUKRvhyfBkjUavZ5MYhSD2SSMgqGiPOxNawwNjIHsHRBzqggwcT4OCS9DW0Glq3I/+sd0oCGGcNJb0tlv5KoAgQAAAABTgEgjJ8AzK4XDAIPzB0AjAACx0AQwHkAS6FOyYCXyn27uTA0NF//7csSOg051FxpNsG1B8qhixdYN4IcBIBcCYfS8RDYyLaPaq8n865qFLroNa2IP1ScNplt3xOtE1TOyl0oshvF76UrqWtY/j1A8lUmt73OTtBwLi1SAoPFUJz5AyVKuO5Ji/qr+gAAAgAAgIAzNaTXLrM4NY1ymg7etBMgiFpBnk4GCgvFsjMQNCpBHRIY5JWDhGSaDAzKlNoHCeAWYKQSAELCXqAVuzHfoDGMLKIoK5gFgJpM8xxrAaBAIvxAIXQCg4sCCGUATDccqsp4tSAFbGKKXwQIhwCMq5VULhAoah3qr/IcTXjdhBdU91tl9F4ldbVWQDb7/8y6rtItm8tct14RDtG6MMI9MhbVVZSlFVs3Of/61j7XJbLmCOx1rDiQw7jIHRUBYLSuCkK4UiZS6T9f3Wt////yC//twxKiAD5DJG1XVgAOkrWITOZAAN65rDDv//d69sLKnGhqrS0vktup1AAAAQgP9ByMCQCP1hHMCQEKcEU3el5nOgZScchixbeN52+U6fqeno3LVrgLMQLAxs8ndUvFO0nZdEdymxIKlaH9xqV5ROm3EbMoiU5hnMyKnzp5HAdHnXxt2G5yuzOSCMR+HaDCthS0U5CtZbpaWizo6KtJKalpbk1qZh2ArUTl8piDstfLkF3FqP9XlLckhkHoj6t1NDcqzxopiE7rSuLImJ0Jru/LE50v17xlU7ou7yCWGpCwVTrlfZ2ox15LWqS9K4LnKaP3+0yx01JbyetS65TZ77Vs9noCfqRYzMMZ9vUvbFkTf/0f/0ACakg2ZiuBngIJEuoYCoByAJQRlLR3qhptcYfaC8E9QHSIWoP/7csSHgB1dlvhZ3AACVTGeB7ywATuY0lAeKySPqhoYDvNUHLn1Cg2uJtE8qTdqx112iUkk4dJqNRT3qGxsi1Z1t1WuPPs9GufSda/D+FEnOdc7ektlv552Np12dprZqHXTVuaZu4qL66umtqkWtc6/pst3LzVVX3dvhK4bbkjx48bHqzNtqgFas9CEUOAZK2NLtYQw2K0socCUw1Rx2SyiM1aKVR43RYLZp1rSgunqE1l0sz8luXrkqTKk5yt37k+iuq5lHrM346mXvIsVjE5mFESuQUQyoSUGW7k6g59YMDWrhrMyBma7nkcfCmrtGYa++Z6Y8YNkLkWDhEyQdfhiJJgtYsBMNnqAmkk8rYFyxVAICpVVtI6rbC+IYoNWCUwtKqOGODVIuCY1uKpmbaFJLAphYPFJYwTA//twxFmDD82I8k6YcYnSs58JxIysoSwW5ZtSWnE2gMsdrXJap5k/uSqt08i8b4gmuZG5kJGVhAJgw1IOdYWKpJgWmyhyxQ8PBnOGklHM4HX3PiGpCQCW45DugRUugFUTlgEbU5lJycUcGQbQ0aUyJ7ZSJWlIzWWGRArcraeZbppR6SlTsTIXpSzuE2Qs6VmqnlNtYoNnikjayu1fYufl9+GXNM6VzIpcykB7zalkVcyY33c7v7nsbAW6z9wZBwGHgQ6zSHdh13Is7M1JA5g04gammRElUlEl2yemvCUtH8fB+JWZlSgQ0EqENWliMim61vTCmzury7lWN6FIgch09GO5nWE0Ssmi109eRTZ8j16VY38uXXY0OcTJejcIiBZ0XnnzhYL1luc9KEMwDCJaJeRwUuJSlDeT6f/7csRyAwxZUPZuJGNJwSudycMNaf9dTlu877QJxBAVBQLEgDQB7jfI+T6P6JoCVAhQRJOgijQoyGZXp8JiKNicU4E7C45IyAWGwx1HhwUTYXB7kcQxtYSK+e+6nOc0yzx9nakmjIyBjuDzz3OJAiPubIs61vc84L3zWjjrzKg/524IgIPAQDMcoEEpEwlMYJoMeZKCZUrMLpUPWWVOw07jtNwd1wwhMtcmh3K01uY1nU5zWUprOMwI0mlsTARxqAOE2aghl0ZBWwwtgWVIpwHVTLW5Tm9TGszylGtDibONijTVAAFjhwJyIHBvAZxqhxEpRhNjeOdQnMwrCqXbACgLQxxORTpImJmnaNOIJGstEpOTeuY02tW8U/qYxnlJwK6IcVVhsaGswiS1gkTUlgNyki9zgK4VqnIU//twxJsDDz0q4g6kbYmTDB1JxhgRxFORXBlqctsYyk4RqW0GWpLI2QFNlzkUwUlCwY44C9DuCgpTKRWY+qquWNL1bRogPHgQiwUD0vLRsnMXCsdVLSsppXzY/TpXBoYolpEjSKAEdgZACKsktE1kki6Y1GjrRm0e1POVMHfyzJNTTnO+HcFCoLhS4bU4LBUVBUnkl2blcFUlxMc0KYeViy98EKTdJQtZedjCy83aOSAOMNQmFgSMDQEL7IrJJJFLSdkGIklPDj0EyKZiPogjiYk0SSquVLoNvqIiDhwMKJBQMDEUTS8Q66LXDl3kfnrTbKM7GwurznbMNUfc7qRm8Twjv5LQdgwMe9TiH4/KkJxtLcq2vWfPP1XrUQ5M6Hx+z/679VsiAmOxCEwQDUDDAoAZWkS5Cgztrv/7csS9g45oiuBOvMGJ8ZlbQdYZaeJYETgGx2IqwSkhObElgybMWDFgybPWDJs9hPaLm1rC6ECBgIICcBgrqoZuspRjK23ZqRa9SMeWrGxsuWXSY1LPh+pexxjrSKx5nS8+rtOz8ja9I1LLJmY4cMj5VhcB08//FHAoKloBBTKSUh1cIoGCJXLrTtqz6nymsCjsn31sY/kFL9z1l8yslzqiF16hgqWWkikh1lRaBGvbZNrOxQNGpcr6hbCrLm45U7pJJP+WoetLNyLSjs77YZSv1Hw1bV0uxiJKU5XhpibQhmqo3qnllkqCMCL1I5vmrrn6czfKayvSRsmnRZYQ4i5rkSI/J0MQAA0x4pjgQjAkSgQJAEDlmC35fhGtQtOFSS1V1LFYcylpQLBaGgrDgJxAEcKB0F5QIxFH//twxNgDjwi61A6wyUnlLhqJxg054mk4kkkei6UimXCuYGZ+eK0BGpNlJ8ZFEocSwurh1ILqMIHlKCjrMNCM6LBjCcAgsIIBhRwK0b1VnDoKFGGFGQUYSNTwgKhDAusNB0ULTp7L89oh1cjZTVyh8bxTKM56pLDaUNllUboRajgASgx8IJEua650OyKlnquOHqRl36IjLDriEYc14SM5AlpAoScJNlWotoEAkN5pz6iR0j2ra03QWZo4BJScFU/gtH9rZ0YOPqtxzku/mXmWp9IzLeXicScpJrmcgk9OjmHJSotRxJtnzOTT4lro/uDJPn7OzkcFGxUFWNV5yOBzGKNp63ySJjQDaq6SOLVz1mly46dZWrVtWVvNPYutb5tWta9a212s71tqy8EpMCoOR9JQlKjIqovgVP/7cMTxAhFlnsbujSfCcbNYScYN6UlQJSEWlzakyHlAJThklcMnzFEdOLmelps9aau4+YsPWmqZ897aGSo6VLYPrM27Pxps9TKsXRnJ7AfM0rlma1xdu9azzLuLqPby5s9au81dbzMBOS3ouutp63qyzR5nvZ2tXcCZakxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+3LE7wGPGZK+zQTL6poy0lndMBGqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==";let doorAud=null;
+function doorSound(shut){if(!shut){try{doorAud=doorAud||new Audio(DOOR_OPEN);doorAud.currentTime=0;doorAud.volume=.9;doorAud.play().catch(()=>{});return}catch(e){}}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+ if(shut){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(50,t+.15);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.3)}
+ else{const o=AC.createOscillator(),g=AC.createGain();o.type="sawtooth";o.frequency.setValueAtTime(380,t);o.frequency.linearRampToValueAtTime(520,t+.25);o.frequency.linearRampToValueAtTime(300,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.65)}}catch(e){}}
+function bonkSound(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(90,t+.2);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.3)}catch(e){}}
+function pop(t){const el=document.createElement("div");el.className="pop";el.textContent=t;el.style.left=(30+Math.random()*30)+"%";el.style.top=(30+Math.random()*20)+"%";$("#stage").append(el);setTimeout(()=>el.remove(),1100)}
+
+/* ---------- 3D world ---------- */
+if(!window.THREE){$("#loading").textContent="The 3D engine could not load. Check your connection and reload.";}
+else{
+const T=THREE,cv=$("#cv"),stage=$("#stage");
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const scene=new T.Scene();scene.background=new T.Color("#1a1612");
+const cam=new T.PerspectiveCamera(45,1,.1,60);
+const night=new Date().getHours()<6||new Date().getHours()>=19;
+const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0},o));
+function box(w,h,d,mat,x=0,y=0,z=0,parent){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(parent||scene).add(m);return m}
+function cyl(rt,rb,h,mat,x=0,y=0,z=0,parent,seg=20){const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(parent||scene).add(m);return m}
+function sph(r,mat,x=0,y=0,z=0,parent){const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat);m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
+function texText(lines,bg,fg,w=256,h=160){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.textAlign="center";x.font="bold "+Math.floor(h/6)+"px Rubik,sans-serif";lines.forEach((l,i)=>x.fillText(l,w/2,h*(0.38+i*0.24)));const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
+
+/* lights */
+scene.add(new T.HemisphereLight(night?"#9a8cbc":"#fff4e2","#6a5a48",night?.55:.85));
+const sun=new T.DirectionalLight(night?"#8fa2ff":"#fff0d8",night?.45:1.0);sun.position.set(-2,6,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});scene.add(sun);
+const lampLight=new T.PointLight("#ffcf7a",1.1,7,2);lampLight.position.set(1.1,1.7,-2.3);scene.add(lampLight);
+
+/* room: modelled on a real therapist's office (beige, carpet, blinds, wood desk) */
+const cc=document.createElement("canvas");cc.width=256;cc.height=256;{const x=cc.getContext("2d");x.fillStyle="#a39d93";x.fillRect(0,0,256,256);for(let i=0;i<9000;i++){const v=140+Math.random()*40|0;x.fillStyle="rgba("+v+","+(v-4)+","+(v-12)+",.35)";x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}}
+const ct=new T.CanvasTexture(cc);ct.wrapS=ct.wrapT=T.RepeatWrapping;ct.repeat.set(6,4.5);ct.encoding=T.sRGBEncoding;
+const floor=new T.Mesh(new T.PlaneGeometry(8,6),M("#fff",{map:ct,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);floor.userData.kind="floor";
+const rug={};
+const wallM=M("#c9c2ae",{roughness:.95});
+const back=new T.Mesh(new T.PlaneGeometry(8,3),wallM);back.position.set(0,1.5,-3);back.receiveShadow=true;scene.add(back);back.userData.kind="wall";
+const left=new T.Mesh(new T.PlaneGeometry(6,3),wallM);left.position.set(-4,1.5,0);left.rotation.y=Math.PI/2;left.receiveShadow=true;scene.add(left);left.userData.kind="wall";
+const right=new T.Mesh(new T.PlaneGeometry(6,3),wallM);right.position.set(4,1.5,0);right.rotation.y=-Math.PI/2;right.receiveShadow=true;scene.add(right);right.userData.kind="wall";
+const trim=M("#a0632e",{roughness:.5});
+box(8,.12,.04,trim,0,.06,-2.98);box(.04,.12,6,trim,-3.98,.06,0);box(.04,.12,6,trim,3.98,.06,0);
+/* windows with cellular blinds: right wall (3) + back-left corner (1) */
+const blindM=M("#f4ecd8",{emissive:night?"#3a2e1e":"#fff6e0",emissiveIntensity:night?.25:.55,roughness:1});
+function windowAt(x,z,rotY,w){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
+ box(w+.14,1.9,.08,trim,0,1.45,0,g);box(w,1.72,.03,blindM,0,1.45,.04,g);for(let i=1;i<8;i++)box(w,.006,.035,M("#e2d8c0"),0,.6+i*.21,.05,g);
+ box(w+.3,.06,.18,trim,0,.48,.08,g);box(w+.1,.22,.12,M("#efefef"),0,.18,.08,g)}
+[-1.6,0,1.6].forEach(z=>windowAt(3.96,z,-Math.PI/2,1.2));windowAt(-3.2,-2.96,0,1.1);
+/* door on the back wall */
+box(1.0,2.1,.01,M("#1b1612",{roughness:1}),1.2,1.05,-2.995);box(.08,2.2,.1,trim,.66,1.1,-2.95);box(.08,2.2,.1,trim,1.74,1.1,-2.95);box(1.16,.08,.1,trim,1.2,2.2,-2.95);
+const doorG=new T.Group();doorG.position.set(.7,0,-2.93);scene.add(doorG);let doorTarget=0;
+box(1,2.1,.06,M("#a0632e",{roughness:.5}),.5,1.05,0,doorG);box(.84,.8,.02,M("#8f5626"),.5,1.55,.04,doorG);box(.84,.8,.02,M("#8f5626"),.5,.55,.04,doorG);
+const brass=M("#c9a24a",{metalness:.85,roughness:.28});[1,-1].forEach(sd=>{box(.05,.16,.012,brass,.88,1.02,sd*.037,doorG);cyl(.014,.014,.05,brass,.88,1.05,sd*.06,doorG).rotation.x=Math.PI/2;box(.13,.022,.022,brass,.83,1.05,sd*.085,doorG)});
+doorG.traverse(o=>{if(o.isMesh)o.userData.kind="door"});let doorOpen=false;
+const sign=new T.Mesh(new T.PlaneGeometry(.8,.2),new T.MeshBasicMaterial({map:texText(["OFFICE"],"#3a2a1a","#ffcf4a",256,64)}));sign.position.set(1.2,2.3,-2.94);scene.add(sign);
+/* small wall diplomas */
+[["PhD IN","FEELINGS",-.2],["CERT. IN","LISTENING",.45]].forEach(([a,b,x])=>{box(.5,.38,.04,M("#3a2a1a"),x,2.05,-2.97);const p=new T.Mesh(new T.PlaneGeometry(.42,.3),new T.MeshBasicMaterial({map:texText([a,b],"#fffaf0","#221a2e")}));p.position.set(x,2.05,-2.94);scene.add(p)});
+/* executive desk + leather chair + side chair */
+const wood=M("#5a2f1c",{roughness:.45});
+box(1.7,.06,.8,wood,-1.2,.76,-2.25);box(.5,.72,.76,wood,-1.78,.37,-2.25);box(.5,.72,.76,wood,-.62,.37,-2.25);box(.66,.6,.04,M("#4a2616"),-1.2,.42,-1.86);
+[-.2,.1,.4].forEach(y=>{box(.42,.01,.01,M("#c9a24a",{metalness:.8}),-.62,.37+y,-1.86)});
+const oc=new T.Group();oc.position.set(-1.2,0,-2.85);scene.add(oc);box(.55,.08,.5,M("#141414",{roughness:.4}),0,.5,0,oc);box(.55,.62,.1,M("#141414",{roughness:.4}),0,.86,-.22,oc);cyl(.03,.03,.45,M("#555",{metalness:.8}),0,.25,0,oc);cyl(.28,.28,.03,M("#333",{metalness:.6}),0,.03,0,oc,5);
+const sc=new T.Group();sc.position.set(-.15,0,-1.45);sc.rotation.y=-.6;scene.add(sc);const scW=M("#6b3520",{roughness:.5});box(.5,.08,.48,M("#8a7a82"),0,.48,0,sc);box(.5,.5,.05,scW,0,.78,-.22,sc);[[-.22,-.2],[.22,-.2],[-.22,.2],[.22,.2]].forEach(([x,z])=>box(.04,.46,.04,scW,x,.23,z,sc));
+/* hanging fern */
+cyl(.004,.004,.9,M("#333"),2.2,2.55,-1.9,null,4);cyl(.16,.12,.18,M("#e8e4dc"),2.2,2.05,-1.9);for(let i=0;i<14;i++){const l=new T.Mesh(new T.ConeGeometry(.05,.6,5),M("#3f8a3a"));l.position.set(2.2+Math.cos(i)*.14,2.02,-1.9+Math.sin(i)*.14);l.rotation.set(Math.sin(i)*1.9,0,Math.cos(i)*1.9);l.castShadow=true;scene.add(l)}
+/* coffee station + water cooler (back right) */
+box(.8,.9,.5,M("#5a2f1c",{roughness:.5}),2.55,.45,-2.7);const cm=box(.35,.45,.3,M("#202024",{metalness:.6,roughness:.4}),2.5,1.12,-2.7);cm.userData.kind="coffee";box(.12,.04,.04,M("#ff5470",{emissive:"#ff5470",emissiveIntensity:.8}),2.5,1.25,-2.54);
+const cmSign=new T.Mesh(new T.PlaneGeometry(.5,.14),new T.MeshBasicMaterial({map:texText(["COFFEE $4"],"#3a2a1a","#ffcf4a",256,72)}));cmSign.position.set(2.55,1.55,-2.94);scene.add(cmSign);
+box(.4,.9,.4,M("#e8e8ee"),3.55,.45,-2.55);const wc=cyl(.17,.17,.45,M("#5fb8ff",{transparent:true,opacity:.7,roughness:.1}),3.55,1.13,-2.55);wc.userData.kind="water";
+/* tufted armchair with wooden legs (the doctor's), facing the couch (-x) */
+const chair=new T.Group();chair.position.set(.95,0,.2);chair.rotation.y=-Math.PI/2;scene.add(chair);
+const fab=M("#b8a990",{roughness:1}),legW=M("#7a4a26",{roughness:.5});
+box(.95,.2,.85,fab,0,.42,.02,chair);box(.95,.85,.22,fab,0,.85,-.36,chair);box(.2,.42,.85,fab,-.5,.58,0,chair);box(.2,.42,.85,fab,.5,.58,0,chair);box(.95,.18,.85,fab,0,.25,0,chair);
+[[-.38,-.32],[.38,-.32],[-.38,.32],[.38,.32]].forEach(([x,z])=>cyl(.035,.025,.16,legW,x,.08,z,chair));
+[[-.2,.85],[.2,.85],[0,1.05],[-.2,1.05],[.2,1.05]].forEach(([x,y])=>sph(.02,M("#9a8b72"),x,y,-.24,chair));
+/* long beige couch along the left wall, facing +x, with patterned pillows */
+const couch=new T.Group();couch.position.set(-3.35,0,.1);couch.rotation.y=Math.PI/2;scene.add(couch);
+const cf=M("#b9ae94",{roughness:1});
+box(2.7,.22,.9,cf,0,.2,0,couch).userData.kind="couch";[-0.88,0,.88].forEach(x=>{box(.86,.14,.82,cf,x,.38,.03,couch).userData.kind="couch"});
+box(2.7,.75,.25,cf,0,.62,-.36,couch).userData.kind="couch";box(.24,.55,.9,cf,-1.43,.42,0,couch).userData.kind="couch";box(.24,.55,.9,cf,1.43,.42,0,couch).userData.kind="couch";
+const pc=document.createElement("canvas");pc.width=pc.height=64;{const x=pc.getContext("2d");x.fillStyle="#6b4428";x.fillRect(0,0,64,64);x.fillStyle="#d9b98a";for(let i=0;i<4;i++)for(let j=0;j<4;j++){if((i+j)%2)x.fillRect(i*16+3,j*16+6,10,2),x.fillRect(i*16+3,j*16+10,10,2);else x.fillRect(i*16+6,j*16+3,2,10),x.fillRect(i*16+10,j*16+3,2,10)}}
+const pt=new T.CanvasTexture(pc);pt.encoding=T.sRGBEncoding;const pM=M("#fff",{map:pt,roughness:1});
+[-1.12,1.12].forEach(x=>{const p=box(.45,.42,.14,pM,x,.66,-.18,couch);p.rotation.set(-.2,0,x>0?-.25:.25);p.userData.kind="couch"});
+/* side table by the windows */
+const st=M("#4a2616",{roughness:.4});const stG=new T.Group();stG.position.set(2.3,0,1.3);scene.add(stG);box(.7,.04,.7,st,0,.62,0,stG);[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].forEach(([x,z])=>box(.04,.6,.04,st,x,.3,z,stG));box(.62,.02,.62,M("#2a1a10"),0,.2,0,stG);
+/* small coffee table between couch and chair (holds tissues + mug) */
+const ctG=new T.Group();ctG.position.set(-1.25,0,.85);scene.add(ctG);cyl(.32,.32,.04,wood,0,.45,0,ctG);cyl(.04,.04,.45,M("#3a261c"),0,.22,0,ctG);cyl(.17,.19,.03,M("#3a261c"),0,.015,0,ctG);
+/* torchiere floor lamp behind the desk */
+const lampG=new T.Group();lampG.position.set(-2.35,0,-2.7);scene.add(lampG);cyl(.02,.02,1.75,M("#c9c4b8",{metalness:.7,roughness:.35}),0,.88,0,lampG);const shade=cyl(.22,.08,.14,M("#e9e2d0",{emissive:"#fff1c8",emissiveIntensity:.7}),0,1.82,0,lampG);cyl(.16,.18,.03,M("#c9c4b8",{metalness:.7}),0,.02,0,lampG);
+lampLight.position.set(-2.35,2.1,-2.6);
+
+/* ---------- pickable objects ---------- */
+const items=[];
+function item(name,price,g,half,opts={}){const it=Object.assign({name,price,g,half,held:false,vel:null,broken:false,home:g.position.clone(),homeRot:g.rotation.clone()},opts);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.item=it}});scene.add(g);items.push(it);return it}
+function vaseG(){const g=new T.Group();cyl(.07,.1,.22,M("#3a74c9",{roughness:.3}),0,0,0,g);cyl(.04,.07,.08,M("#3a74c9",{roughness:.3}),0,.14,0,g);[["#ff7aa8",-.04],["#ffcf4a",.05]].forEach(([c,x])=>{cyl(.006,.006,.2,M("#2f9a5c"),x*.5,.25,0,g,6);sph(.035,M(c),x,.36,0,g)});return g}
+function mugG(c="#f3ecff"){const g=new T.Group();cyl(.045,.04,.1,M(c,{roughness:.4}),0,0,0,g);const h=new T.Mesh(new T.TorusGeometry(.03,.008,8,16),M(c));h.position.set(.05,0,0);h.rotation.y=Math.PI/2;g.add(h);return g}
+function glassG(){const g=new T.Group();cyl(.04,.035,.12,M("#bfe8ff",{transparent:true,opacity:.5,roughness:.05}),0,0,0,g);cyl(.036,.033,.07,M("#5fb8ff",{transparent:true,opacity:.8}),0,-.02,0,g);return g}
+const v=vaseG();v.position.set(2.2,.75,1.2);item("the ceramic vase",120,v,.11);
+const mg=mugG();mg.position.set(-1.15,.52,.8);item("the doctor's favourite mug",12,mg,.05);
+const tb=new T.Group();box(.16,.08,.1,M("#bfe8ff"),0,0,0,tb);tb.position.set(-1.35,.51,.95);item("the tissue box",3,tb,.04,{soft:true});
+const dp=new T.Group();box(.7,.5,.04,M("#3a2a1a"),0,0,0,dp);const dpp=new T.Mesh(new T.PlaneGeometry(.6,.4),new T.MeshBasicMaterial({map:texText(["BEST AT","HEARING YOU"],"#fffaf0","#221a2e")}));dpp.position.z=.025;dp.add(dpp);dp.position.set(-1.2,1.75,-2.95);item("the framed diploma",300,dp,.25);
+const pp=new T.Group();cyl(.09,.07,.14,M("#e8e4dc"),0,0,0,pp);for(let i=0;i<4;i++){const l=new T.Mesh(new T.ConeGeometry(.03,.2,5),M("#3f8a3a"));l.position.set(Math.cos(i*1.6)*.03,.15,Math.sin(i*1.6)*.03);pp.add(l)}pp.position.set(2.45,.71,1.45);item("the little plant",40,pp,.07);
+const lap=new T.Group();box(.34,.015,.24,M("#c8c8cc",{metalness:.7,roughness:.3}),0,0,0,lap);const scr=box(.34,.22,.012,M("#c8c8cc",{metalness:.7,roughness:.3}),0,.11,-.12,lap);scr.rotation.x=-.25;lap.position.set(-1.0,.8,-2.3);item("the doctor's laptop",1200,lap,.02);
+const clk=new T.Group();box(.14,.18,.08,M("#5a2f1c"),0,0,0,clk);const cface=new T.Mesh(new T.CircleGeometry(.045,20),M("#fffaf0"));cface.position.set(0,.02,.041);clk.add(cface);clk.position.set(-1.85,.88,-2.35);item("the desk clock",60,clk,.09);
+item("the side chair",150,sc,0,{big:true});item("the office chair",280,oc,0,{big:true});item("the coffee table",200,ctG,0,{big:true});item("the side table",180,stG,0,{big:true});
+let lampBroken=false;
+
+
+/* ---------- people ---------- */
+function person(o){
+ const root=new T.Group(),skin=M(o.skin),shirt=M(o.shirt),pants=M(o.pants),hairM=M(o.hc||"#1d1218"),dark=M("#1b1018");
+ const hips=new T.Group();hips.position.y=.92;root.add(hips);
+ const torso=new T.Group();hips.add(torso);
+ box(.36,.5,.2,shirt,0,.28,0,torso);
+ if(o.dress){const sk=cyl(.2,.3,.42,shirt,0,-.12,0,hips);sk.scale.z=.75}else box(.34,.16,.2,pants,0,-.02,0,hips);
+ cyl(.05,.05,.1,skin,0,.58,0,torso);
+ const head=new T.Group();head.position.y=.72;torso.add(head);
+ sph(.14,skin,0,0,0,head).scale.set(1,1.12,1);
+ const eyes=[-.05,.05].map(x=>sph(.018,dark,x,.02,.125,head));
+ const mouth=box(.06,.012,.01,M(o.lips||"#5a1020"),0,-.06,.13,head);
+ const hair=o.hair;
+ if(hair==="short"){const h=sph(.15,hairM,0,.04,-.01,head);h.scale.set(1.02,.75,1.05)}
+ if(hair==="long"||hair==="bob"){const h=sph(.155,hairM,0,.04,-.02,head);h.scale.set(1.05,.85,1.05);box(.3,hair==="long"?.38:.2,.12,hairM,0,hair==="long"?-.12:-.04,-.08,head)}
+ if(hair==="bun"){const h=sph(.15,hairM,0,.04,-.02,head);h.scale.set(1.03,.8,1.03);sph(.07,hairM,0,.17,-.06,head)}
+ if(o.hoops){[-.14,.14].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.025,.005,6,16),M("#ffcf4a",{metalness:.9,roughness:.3}));r.position.set(x,-.04,0);r.rotation.y=Math.PI/2;head.add(r)})}
+ function limb(x,y,len,w,mat,parent,handMat){const j=new T.Group();j.position.set(x,y,0);parent.add(j);const a=box(w,len,w,mat,0,-len/2,0,j);const j2=new T.Group();j2.position.y=-len;j.add(j2);const b=box(w*.9,len,w*.9,mat,0,-len/2,0,j2);let end=new T.Group();end.position.y=-len;j2.add(end);if(handMat)sph(w*.6,handMat,0,-.02,0,end);return{j,j2,end}}
+ const armL=limb(-.23,.5,.27,.09,shirt,torso,skin),armR=limb(.23,.5,.27,.09,shirt,torso,skin);
+ const legMat=o.dress?skin:pants;
+ const legL=limb(-.09,-.06,.42,.12,legMat,hips),legR=limb(.09,-.06,.42,.12,legMat,hips);
+ [legL,legR].forEach(l=>box(.12,.07,.22,M(o.shoes||"#f3ecff"),0,-.02,.05,l.end));
+ root.traverse(m=>{if(m.isMesh)m.castShadow=true});
+ scene.add(root);
+ return{root,hips,torso,head,eyes,mouth,armL,armR,legL,legR,pose:"stand",t:0}}
+function resetPose(p){if(p.phone)p.phone.visible=false;p.hips.rotation.order="XYZ";p.hips.position.set(0,.92,0);p.torso.position.y=0;[p.armL,p.armR,p.legL,p.legR].forEach(l=>{l.j.rotation.set(0,0,0);l.j2.rotation.set(0,0,0)});p.hips.position.y=.92;p.hips.rotation.set(0,0,0);p.torso.rotation.set(0,0,0);p.head.rotation.set(0,0,0)}
+function animate(p,dt,now){if(p.human)return animateHuman(p,dt,now);p.t+=dt;const t=p.t;resetPose(p);
+ if(p.pose==="walk"){const s=Math.sin(t*9);p.legL.j.rotation.x=s*.6;p.legR.j.rotation.x=-s*.6;p.legL.j2.rotation.x=Math.max(0,-s)*.8;p.legR.j2.rotation.x=Math.max(0,s)*.8;p.armL.j.rotation.x=-s*.5;p.armR.j.rotation.x=s*.5;p.hips.position.y=.92+Math.abs(Math.cos(t*9))*.03}
+ else if(p.pose==="sit"||p.pose==="sitHold"){p.legL.j.rotation.x=p.legR.j.rotation.x=-Math.PI/2;p.legL.j2.rotation.x=p.legR.j2.rotation.x=Math.PI/2;p.hips.position.y=.47;p.armL.j.rotation.x=p.armR.j.rotation.x=-.5;p.armL.j2.rotation.x=p.armR.j2.rotation.x=-.6;p.torso.rotation.x=Math.sin(t*1.5)*.02;
+  const sb=p.sub;
+  if(sb==="lean"){p.torso.rotation.x=-.32;p.armL.j.rotation.set(-.3,0,1.5);p.armR.j.rotation.set(-.3,0,-1.5);p.armL.j2.rotation.x=p.armR.j2.rotation.x=-.2;p.legL.j.rotation.z=.18;p.legR.j.rotation.z=-.18;p.head.rotation.x=-.12}
+  else if(sb==="cross"){p.legR.j.rotation.set(-1.9,0,-.35);p.legR.j2.rotation.x=1.25;p.legL.j.rotation.z=.05;p.torso.rotation.x=-.15;p.armL.j.rotation.set(-.4,0,1.3);p.armR.j.rotation.set(-1,0,-.1);p.armR.j2.rotation.x=-.4;p.head.rotation.y=Math.sin(t*.7)*.15}
+  else if(sb==="slouch"){p.hips.position.y=.43;p.hips.rotation.x=-.45;p.legL.j.rotation.x=p.legR.j.rotation.x=-Math.PI/2+.45+.25;p.legL.j2.rotation.x=p.legR.j2.rotation.x=Math.PI/2-.25;p.legL.j.rotation.z=.25;p.legR.j.rotation.z=-.25;p.armL.j.rotation.set(0,0,.25);p.armR.j.rotation.set(0,0,-.25);p.head.rotation.x=.25}
+  else if(sb==="phone"){p.armR.j.rotation.set(-.9,0,.25);p.armR.j2.rotation.x=-1.3;p.armL.j.rotation.set(-.9,0,-.25);p.armL.j2.rotation.x=-1.3;p.head.rotation.x=.45;p.torso.rotation.x=.12}
+  if(p.phone)p.phone.visible=sb==="phone"}
+ else if(p.pose==="dangle"){p.legL.j.rotation.x=Math.sin(t*7)*.6;p.legR.j.rotation.x=-Math.sin(t*7)*.6;p.armL.j.rotation.set(-2.3+Math.sin(t*11)*.7,0,.5);p.armR.j.rotation.set(-2.3+Math.cos(t*11)*.7,0,-.5)}
+ else if(p.pose==="fly"){p.armL.j.rotation.set(-2.9,0,.7);p.armR.j.rotation.set(-2.9,0,-.7);p.legL.j.rotation.z=-.5;p.legR.j.rotation.z=.5}
+ else if(p.pose==="floor"){p.hips.position.y=.12;p.hips.rotation.x=-Math.PI/2;p.armL.j.rotation.z=1.3;p.armR.j.rotation.z=-1.3;p.legL.j.rotation.z=-.25;p.legR.j.rotation.z=.25;p.head.rotation.y=Math.sin(t*3)*.5}
+ else if(p.pose==="lie"){p.hips.position.y=.55;p.hips.rotation.z=Math.PI/2;
+  if(p.sub==="relax"){p.hips.rotation.set(-Math.PI/2,0,0);p.hips.position.set(0,.6,-.05);p.hips.rotation.order="YXZ";p.hips.rotation.y=-Math.PI/2;p.armL.j.rotation.set(-2.8,0,.7);p.armR.j.rotation.set(-2.8,0,-.7);p.armL.j2.rotation.x=p.armR.j2.rotation.x=-2;p.legR.j.rotation.x=-.5;p.legR.j2.rotation.x=1;p.head.rotation.x=-.2}
+  else if(p.sub==="curl"){p.legL.j.rotation.x=p.legR.j.rotation.x=-1.5;p.legL.j2.rotation.x=p.legR.j2.rotation.x=1.9;p.armL.j.rotation.x=p.armR.j.rotation.x=-1.4;p.armL.j2.rotation.x=p.armR.j2.rotation.x=-1.6;p.torso.rotation.x=.3+Math.sin(t*2)*.02;p.head.rotation.x=.3}
+  else{p.legL.j.rotation.x=-.2;p.legR.j.rotation.x=.1;p.armL.j.rotation.x=-2.6;p.torso.position.y=Math.sin(t*14)*.01}}
+ else{p.torso.rotation.x=Math.sin(t*1.6)*.015;p.armL.j.rotation.z=.08;p.armR.j.rotation.z=-.08}
+ if(p.holding){p.armR.j.rotation.set(-1.1,0,0);p.armR.j2.rotation.x=-.3}
+ if(p.reachUntil>now){p.armR.j.rotation.set(-1.4,0,0);p.armR.j2.rotation.x=-.1}
+ if(p.holdBig){p.armL.j.rotation.set(-2.9,0,.25);p.armR.j.rotation.set(-2.9,0,-.25)}
+ if(p.liftDoc){p.armL.j.rotation.set(-1.5,0,.15);p.armR.j.rotation.set(-1.5,0,-.15);p.torso.rotation.x=-.12}
+ if(p.drinkUntil>now){p.armR.j.rotation.set(-2.5,0,-.4);p.armR.j2.rotation.x=-1.6}
+ if(p.angryUntil>now){p.armL.j.rotation.set(-2.8,0,.3);p.armR.j.rotation.set(-2.8,0,-.3);p.torso.position.y=Math.abs(Math.sin(t*20))*.02}
+ const talking=isTalking(p.isDoc?"doc":"me",now);
+ p.mouth.scale.y=talking?1+Math.abs(Math.sin(t*16))*4:1;
+ if(talking)p.head.rotation.x=Math.sin(t*5)*.06;
+ p.eyes.forEach(e=>e.scale.y=(p.squint?.25:1)*((t%4)<.12?.15:1))}
+
+/* ---------- realistic people (Microsoft Rocketbox avatars, MIT licence) ---------- */
+const HUM_BASE="h/";
+const HUM_DOC={hodl:["doc_hodl","m","m153"],rekt:["doc_rekt","m","m026"],grandma:["doc_grandma","f","f015"],doomer:["doc_doomer","f","f020"],moonshot:["doc_moonshot","f","f022"]};
+const HUM_PT={girl_a:["pt_girl_a","f","f008"],girl_b:["pt_girl_b","f","f014"],guy_a:["pt_guy_a","m","m017"],guy_b:["pt_guy_b","m","m006"],nb:["pt_nb","f","f012"],none:["pt_none","m","m023"],girl_c:["pt_girl_c","f","f001"],girl_d:["pt_girl_d","f","f006"],girl_e:["doc_moonshot","f","f022"],guy_c:["pt_guy_c","m","m011"],guy_d:["pt_guy_d","m","m019"],guy_e:["pt_guy_e","m","m007"],guy_f:["pt_guy_f","m","m022"]};
+const HUM_TEX={doc_hodl:["body","head","stetoskop"],doc_rekt:["body","head"],doc_grandma:["body","head","opacity","glasses"],doc_doomer:["body","head","opacity"],doc_moonshot:["body","head","opacity"],pt_girl_a:["body","head","opacity"],pt_girl_b:["body","head","opacity"],pt_guy_a:["body","head","opacity"],pt_guy_b:["body","head","opacity"],pt_nb:["body","head","opacity"],pt_none:["body","head"],pt_girl_c:["body","head","opacity"],pt_girl_d:["body","head","opacity"],pt_guy_c:["body","head","opacity"],pt_guy_d:["body","head"],pt_guy_e:["body","head"],pt_guy_f:["body","head"]};
+const humAnims={};
+function humClips(g){if(!humAnims[g])humAnims[g]=fetch(HUM_BASE+"anims_"+g+".json").then(r=>{if(!r.ok)throw new Error("anims");return r.json()}).then(J=>{const out={};
+ for(const k in J){const c=J[k];const N=c.k,f=c.f;const tracks=c.t.map(([n,ty,v])=>{const node=n==="Bip01"?"Bip01":n.replace("~","Bip01_");const cnt=v.length/(ty==="q"?4:3);const times=new Float32Array(cnt);for(let i=0;i<cnt;i++)times[i]=i/f;
+  if(ty==="p"&&k.startsWith("walk")){for(let i=0;i<v.length;i+=3){v[i]=0;v[i+2]=0}}
+  return ty==="q"?new T.QuaternionKeyframeTrack(node+".quaternion",times,v):new T.VectorKeyframeTrack(node+".position",times,v)});out[k]=new T.AnimationClip(k,c.d,tracks)}return out});return humAnims[g]}
+let humLoader=null;
+function humFbx(){if(humLoader)return humLoader;const mgr=new T.LoadingManager();mgr.setURLModifier(u=>/\.tga$/i.test(u)?"data:image/gif;base64,R0lGODlhAQABAAAAACw=":u);humLoader=new T.FBXLoader(mgr);return humLoader}
+const humTL=new T.TextureLoader();
+async function loadHuman(spec){const[key,g,id]=spec;const[obj,clips]=await Promise.all([fetch(HUM_BASE+key+"/model.fbx").then(r=>{if(!r.ok)throw new Error("model");return r.arrayBuffer()}).then(buf=>humFbx().parse(buf,HUM_BASE+key+"/")),humClips(g)]);
+ const texWait=[];obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;n.raycast=()=>{};
+  n.material=(Array.isArray(n.material)?n.material:[n.material]).map(m=>{const part=m.name.slice(m.name.indexOf("_")+1);const op=part==="opacity"||part==="glasses";
+   if(part==="glasses")return new T.MeshBasicMaterial({visible:false});
+   const file=HUM_TEX[key].includes(part)?HUM_BASE+key+"/"+id+"_"+(part==="glasses"?"glasses_opacity":part)+"_color."+(op?"png":"jpg"):null;
+   const mat=new T.MeshStandardMaterial({color:file?"#fff":"#888",roughness:part==="head"?.62:.8,metalness:0,skinning:true,morphTargets:!!n.morphTargetInfluences,alphaTest:op?.45:0,side:op?T.DoubleSide:T.FrontSide});
+   if(file){let t;texWait.push(new Promise(ok=>{t=humTL.load(file,ok,undefined,ok)}));t.encoding=T.sRGBEncoding;t.anisotropy=4;mat.map=t}return mat})}});
+ await Promise.race([Promise.all(texWait),new Promise(ok=>setTimeout(ok,20000))]);
+ obj.scale.setScalar(.01);const inner=new T.Group();inner.add(obj);const root=new T.Group();root.visible=false;root.add(inner);scene.add(root);
+ const B=n=>obj.getObjectByName("Bip01_"+n);
+ const p={human:true,g,root,inner,model:obj,hips:B("Pelvis"),torso:B("Spine2"),head:B("Head"),armR:{end:B("R_Hand")},armL:{end:B("L_Hand")},bones:{},pose:"stand",t:0,eyes:[],mouth:null,mixer:new T.AnimationMixer(obj),acts:{},cur:null,clips,aimW:{},blinkAt:2};
+ p.bones.RThumb=obj.getObjectByName("Bip01_R_Finger0");["L_UpperArm","R_UpperArm","L_Forearm","R_Forearm","L_Thigh","R_Thigh","L_Calf","R_Calf","LEye","REye","Spine2","Head","Neck"].forEach(n=>p.bones[n]=B(n));
+ obj.traverse(n=>{if(n.morphTargetDictionary&&!p.face)p.face=n});
+ const MD=p.face&&p.face.morphTargetDictionary,mi=s=>MD?MD["blendShape1."+s]:undefined;
+ p.mi={jaw:mi("AK_25_JawOpen"),aa:mi("AA_VI_10_aa"),oh:mi("AA_VI_13_O"),ee:mi("AA_VI_11_E"),fun:mi("AK_32_MouthFunnel"),bl:mi("AK_09_EyeBlinkLeft"),br:mi("AK_10_EyeBlinkRight"),sl:mi("AK_19_EyeSquintLeft"),sr:mi("AK_20_EyeSquintRight"),smL:mi("AK_44_MouthSmileLeft"),smR:mi("AK_45_MouthSmileRight")};
+ /* invisible click targets that follow the bones (skinned meshes can't be clicked accurately) */
+ const pm=new T.MeshBasicMaterial({visible:false});[["Pelvis",.2],["Spine2",.22],["Head",.14],["L_Calf",.12],["R_Calf",.12],["L_Forearm",.1],["R_Forearm",.1]].forEach(([n,r])=>{const s=new T.Mesh(new T.SphereGeometry(r,8,6),pm);s.scale.setScalar(100);B(n).add(s)});
+ p.faceAnchor=new T.Group();scene.add(p.faceAnchor);
+ return p}
+/* turn a limb so it points along a direction given in the body's own frame (x = their left, y = up, z = forward) */
+const _q1=new T.Quaternion(),_q2=new T.Quaternion(),_v1=new T.Vector3(),_v2=new T.Vector3();
+function tilt(b,axW,ang){if(!b||!ang)return;const pq=b.parent.getWorldQuaternion(new T.Quaternion()).invert();const ax=axW.clone().applyQuaternion(pq).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,ang));b.updateMatrixWorld(true)}
+function aim(p,name,dir,w){const b=p.bones[name];if(!b||!b.children.length)return;const ch=b.children.find(c=>c.isBone)||b.children[0];
+ const axis=_v1.copy(ch.position).normalize();b.getWorldQuaternion(_q1);const cur=axis.applyQuaternion(_q1);
+ p.inner.getWorldQuaternion(_q2);const want=_v2.set(dir[0],dir[1],dir[2]).normalize().applyQuaternion(_q2);
+ const dq=new T.Quaternion().setFromUnitVectors(cur,want);const tw=dq.multiply(_q1);b.parent.getWorldQuaternion(_q2);const loc=_q2.invert().multiply(tw);
+ b.quaternion.slerp(loc,w);b.updateMatrixWorld(true)}
+function humPlay(p,name,fade=.35,scale=1){const c=p.clips[name];if(!c)return;if(p.curName===name){p.cur.timeScale=scale;return}
+ let a=p.acts[name];if(!a){a=p.mixer.clipAction(c);p.acts[name]=a}a.reset();a.timeScale=scale;a.setEffectiveWeight(1);a.play();if(p.cur)p.cur.crossFadeTo(a,fade,false);p.cur=a;p.curName=name}
+const qZm=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.PI/2),qXm=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
+const Q_BACK=qXm.clone().multiply(qZm),Q_SIDE=qZm.clone(),Q_UP=new T.Quaternion();
+function animateHuman(p,dt,now){p.t+=dt;const talking=isTalking(p.isDoc?"doc":"me",now);let clip="idle_neutral_01",scale=1;
+ const sb=p.sub;let q=Q_UP,ix=0,iy=0,iz=0;
+ if(p.pose==="walk"){clip="walk_neutral_01";scale=p.isDoc?.85:1.05}
+ else if(p.pose==="sit"){clip=sb==="lean"?"sit_chair_idle_relaxed_01":sb==="slouch"?"sit_chair_idle_yawn":talking?(p.isDoc&&Math.floor(p.t/9)%2?"sit_chair_gestic_shrug_01":"sit_chair_gestic_thoughtful"):"sit_chair_idle_neutral_01";iy=p.isDoc?0:0;if(sb==="slouch"){iy-=.05;iz=.08}}
+ else if(p.pose==="lie"){if(sb==="relax"){q=Q_BACK;clip="idle_neutral_01";ix=-.86;iy=.56}else if(sb==="curl"){q=Q_SIDE;clip="idle_neutral_01";ix=-.62;iy=.62;iz=-.12}else{q=Q_SIDE;clip="idle_breathe_01" in p.clips?"idle_breathe_01":"idle_neutral_01";ix=-.86;iy=.62;iz=-.08}}
+ else if(p.pose==="floor"){q=Q_BACK;ix=-.86;iy=.12}
+ else if(p.pose==="dangle"||p.pose==="fly")clip="idle_shake_arms_01";
+ else if(talking)clip="gestic_talk_neutral_01";
+ if(p.drinkUntil>now&&p.pose!=="lie")clip="drink_drinking";
+ if(p.angryUntil>now&&p.pose!=="lie"&&p.pose!=="sit")clip="idle_angry_01";
+ humPlay(p,clip,.35,scale);p.inner.quaternion.slerp(q,1-Math.exp(-10*dt));p.inner.position.set(ix,iy,iz);
+ p.mixer.update(dt);p.root.updateMatrixWorld(true);
+ const W=(k,on)=>{const w=p.aimW[k]=(p.aimW[k]||0)+((on?1:0)-(p.aimW[k]||0))*Math.min(1,dt*8);return w>.01?w:0};
+ let w;
+ if(w=W("big",p.holdBig)){aim(p,"L_UpperArm",[.25,1,.15],w);aim(p,"R_UpperArm",[-.25,1,.15],w);aim(p,"L_Forearm",[.1,1,.1],w);aim(p,"R_Forearm",[-.1,1,.1],w)}
+ if(w=W("lift",p.liftDoc)){aim(p,"L_UpperArm",[.2,-.15,1],w);aim(p,"R_UpperArm",[-.2,-.15,1],w);aim(p,"L_Forearm",[-.05,.15,1],w);aim(p,"R_Forearm",[.05,.15,1],w)}
+ if(w=W("hold",p.holding&&!p.holdBig&&!(p.drinkUntil>now))){aim(p,"R_UpperArm",[-.15,-.75,.55],w);aim(p,"R_Forearm",[.05,0,1],w)}
+ if(w=W("phone",p.pose==="sit"&&sb==="phone")){aim(p,"L_UpperArm",[.12,-.93,.3],w);aim(p,"R_UpperArm",[-.12,-.93,.3],w);aim(p,"L_Forearm",[-.7,.36,.6],w);aim(p,"R_Forearm",[.58,.4,.7],w);
+  /* look down at the screen, thumb flicking up the feed */
+  const hq=p.inner.getWorldQuaternion(new T.Quaternion()),ax=new T.Vector3(1,0,0).applyQuaternion(hq);tilt(p.bones.Neck,ax,.22*w);tilt(p.bones.Head,ax,.32*w);
+  const th=p.bones.RThumb;if(th){const fl=Math.max(0,Math.sin(p.t*5));tilt(th,ax,-.5*fl*w)}}
+ if(w=W("cross",p.pose==="sit"&&sb==="cross")){aim(p,"R_Thigh",[.3,.12,1],w);aim(p,"R_Calf",[.45,-.85,.1],w)}
+ if(w=W("relax",p.pose==="lie"&&sb==="relax")){aim(p,"L_UpperArm",[.75,.65,-.1],w);aim(p,"R_UpperArm",[-.75,.65,-.1],w);aim(p,"L_Forearm",[-.85,.45,-.2],w);aim(p,"R_Forearm",[.85,.45,-.2],w)}
+ if(w=W("curl",p.pose==="lie"&&sb==="curl")){aim(p,"L_Thigh",[0,.3,1],w);aim(p,"R_Thigh",[0,.35,1],w);aim(p,"L_Calf",[0,-1,-.35],w);aim(p,"R_Calf",[0,-1,-.3],w);aim(p,"L_Forearm",[-.2,.6,.8],w);aim(p,"R_Forearm",[.2,.6,.8],w);aim(p,"L_UpperArm",[.1,-.4,.9],w);aim(p,"R_UpperArm",[-.1,-.4,.9],w)}
+ if(w=W("reach",p.reachUntil>now)){aim(p,"R_UpperArm",[-.2,-.25,1],w);aim(p,"R_Forearm",[.05,-.05,1],w)}
+ if(w=W("fly",p.pose==="fly")){aim(p,"L_UpperArm",[.6,.8,0],w);aim(p,"R_UpperArm",[-.6,.8,0],w)}
+ if(w=W("floor",p.pose==="floor")){aim(p,"L_UpperArm",[1,.15,0],w);aim(p,"R_UpperArm",[-1,.15,0],w)}
+ if(w=W("dangle",p.pose==="dangle")){aim(p,"L_Thigh",[Math.sin(p.t*7)*.1,-1,Math.sin(p.t*7)*.4],w);aim(p,"R_Thigh",[-Math.sin(p.t*7)*.1,-1,-Math.sin(p.t*7)*.4],w)}
+ if(p.pose==="lie"&&!sb)p.inner.position.y+=Math.abs(Math.sin(p.t*12))*.012;
+ /* face: mouth follows the voice, blinking, squinting without glasses */
+ const f=p.face,I=f&&f.morphTargetInfluences,mi=p.mi;if(I){const set=(k,v)=>{if(mi[k]!==undefined)I[mi[k]]=v};
+  if(talking){const s=p.t*13;const o=Math.max(0,Math.sin(s)*.5+Math.sin(s*1.7+1)*.35+.15);set("jaw",o*.55);set("aa",o*.6);set("oh",Math.max(0,Math.sin(s*.7))*.35);set("ee",Math.max(0,Math.cos(s*.9))*.3)}else{["jaw","aa","oh","ee"].forEach(k=>{if(mi[k]!==undefined)I[mi[k]]*=.8})}
+  if(p.t>p.blinkAt){p.blinkStart=p.t;p.blinkAt=p.t+2+Math.random()*3}const bk=p.blinkStart!==undefined&&p.t-p.blinkStart<.14?1:0;
+  set("bl",Math.max(bk,p.squint?.45:0));set("br",Math.max(bk,p.squint?.45:0));set("sl",p.squint?.9:0);set("sr",p.squint?.9:0);
+  const sm=p.pose==="lie"&&!sb?0:.18;set("smL",sm);set("smR",sm)}
+ /* glasses anchor sits on the face: between the eyes, facing forward */
+ const eL=p.bones.LEye,eR=p.bones.REye;if(eL&&eR){const a=worldOf(eL),b=worldOf(eR),m=a.clone().add(b).multiplyScalar(.5);const x=a.clone().sub(b).normalize();const hq=new T.Quaternion();p.inner.getWorldQuaternion(hq);
+  const upv=new T.Vector3(0,1,0).applyQuaternion(p.bones.Head.getWorldQuaternion(new T.Quaternion()));const zf=new T.Vector3().crossVectors(x,new T.Vector3(0,1,0).applyQuaternion(hq)).normalize();const y=new T.Vector3().crossVectors(zf,x).normalize();
+  const M4=new T.Matrix4().makeBasis(x,y,zf);p.faceAnchor.quaternion.setFromRotationMatrix(M4);p.faceAnchor.position.copy(m).addScaledVector(zf,-.108).addScaledVector(y,-.03)}
+ if(p.phone){p.phone.visible=p.pose==="sit"&&sb==="phone";if(p.phone.visible){const a=worldOf(p.armL.end),b=worldOf(p.armR.end);p.phone.position.copy(b).lerp(a,.5);p.phone.position.y+=.055;
+  const hd=worldOf(p.head);hd.y-=.02;p.phone.position.lerp(hd,.06);p.phone.lookAt(hd);p.phone.rotateX(-.2);if(p.phoneTex){p.phoneTex.offset.y=(p.t*.35)%1}}}}
+
+/* doctor */
+let doc,glasses;
+const docFace=()=>doc.faceAnchor||doc.head;const DOCX=()=>doc&&doc.human?.84:.9;
+const SEATX=()=>me&&me.human?-3.3:-3.1,LIEX=()=>me&&me.human?-3.3:-3.2;
+function buildDoctor(H){const d=DOCS[S.doc];doc=H||person({skin:d.skin,shirt:d.shirt,pants:d.pants,hair:d.hair,hc:d.hc,dress:d.dress,hoops:S.doc==="moonshot",lips:S.doc==="moonshot"?"#d0103a":null,shoes:S.doc==="moonshot"?"#d0103a":"#2a1a14"});doc.isDoc=true;
+ doc.root.position.set(DOCX(),0,.2);doc.root.rotation.y=-Math.PI/2;doc.pose="sit";
+ const g=new T.Group();const gs=H?.75:1,fr=M("#1a1420",{metalness:.4,roughness:.35}),lens=new T.MeshStandardMaterial({color:"#cfe6ff",transparent:true,opacity:.18,roughness:.05,metalness:.2,depthWrite:false});
+ [-.046*gs,.046*gs].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.03*gs,.0035*gs,8,28),fr);r.scale.y=.78;r.position.set(x,0,0);g.add(r);const l=new T.Mesh(new T.CircleGeometry(.03*gs,24),lens);l.scale.y=.78;l.position.set(x,0,-.001);g.add(l)});
+ box(.022*gs,.005*gs,.005*gs,fr,0,.008*gs,0,g);[-1,1].forEach(sd=>{const t=box(.004*gs,.005*gs,.13*gs,fr,sd*.077*gs,.006*gs,-.066*gs,g);t.rotation.y=sd*.08});
+ glasses=item("the doctor's glasses",250,g,.03,{onFace:true});docFace().add(g);g.position.set(0,.025,.14);glasses.attached=true;
+ g.traverse(o=>{if(o.isMesh)o.userData.item=glasses})}
+/* patient */
+let me;
+function buildPatient(H){const hair=S.gender==="girl"?"long":S.gender==="guy"?"short":"bob";
+ me=H||person({skin:S.skin,shirt:S.gender==="girl"?"#f0a6ca":S.gender==="guy"?"#e07a3a":"#7a6cf0",pants:"#2b3a67",hair,hc:"#1d1218"});
+ me.root.position.set(1.2,0,-2.6);me.root.rotation.y=Math.PI;
+ me.phone=box(.072,.145,.01,M("#111116",{metalness:.4,roughness:.3}),0,-.03,.06,me.human?null:me.armR.end);
+ {const c=document.createElement("canvas");c.width=64;c.height=256;const x=c.getContext("2d");x.fillStyle="#0d0f1a";x.fillRect(0,0,64,256);
+  for(let k=0;k<8;k++){const y0=k*32;x.fillStyle="#1b2033";x.fillRect(4,y0+3,56,26);x.strokeStyle=k%3?"#ff4d6d":"#3ddc97";x.lineWidth=2;x.beginPath();let v=18;for(let i=0;i<=10;i++){v+=(Math.random()-.55)*7;v=Math.max(6,Math.min(26,v));i?x.lineTo(6+i*5,y0+v):x.moveTo(6,y0+v)}x.stroke()}
+  const tx=new T.CanvasTexture(c);tx.wrapT=T.RepeatWrapping;tx.repeat.set(1,.5);me.phoneTex=tx;
+  const scr=new T.Mesh(new T.PlaneGeometry(.062,.128),new T.MeshBasicMaterial({map:tx}));scr.position.z=.0055;me.phone.add(scr)}if(!me.human)me.phone.rotation.x=-1;me.phone.visible=false}
+
+/* ---------- camera orbit ---------- */
+let az=-.42,pol=1.0,rad=7.4;const target=new T.Vector3(-.6,.8,-.1);
+function placeCam(){cam.position.set(target.x+rad*Math.sin(pol)*Math.sin(az),target.y+rad*Math.cos(pol),target.z+rad*Math.sin(pol)*Math.cos(az));cam.lookAt(target)}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;W.rad=w/h<1?10.5:7.6;cam.updateProjectionMatrix();placeCam()}
+/* cinematic camera: close-up on whoever is talking */
+const W={az:-.42,pol:1.0,rad:7.6,t:new T.Vector3(-.6,.8,-.1)};let closeUps=true,closeOff=0,meFocusUntil=0;
+function angLerp(a,b,k){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*k}
+function camTick(dt,now){let F=null;if(closeUps&&now>closeOff&&S.started){const body=me&&meFocusUntil>now;const who=body?null:me&&isTalking("me",now)?me:doc&&isTalking("doc",now)?doc:null;if(body){const h=worldOf(me.hips);h.y=Math.max(.55,h.y-.1);F={az:me.root.rotation.y-.55,pol:1.15,rad:3.4,t:h}}else if(who){const h=worldOf(who.head);h.y-=.08;const ry=who.root.rotation.y+(who===doc?.38:-.38);F={az:ry,pol:1.42,rad:1.75,t:h}}}
+ const G=F||W,k=1-Math.exp(-(F?3.2:2.4)*dt);az=angLerp(az,G.az,k);pol+=(G.pol-pol)*k;rad+=(G.rad-rad)*k;target.lerp(G.t,k);placeCam()}
+new ResizeObserver(resize).observe(stage);
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false,az:W.az,pol:W.pol}});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;if(drag.moved){W.az=Math.max(-1.2,Math.min(1,drag.az-dx*.006));W.pol=Math.max(.5,Math.min(1.3,drag.pol-dy*.004));closeOff=performance.now()+4000}});
+cv.addEventListener("pointerup",e=>{if(drag&&!drag.moved)click(e);drag=null});
+cv.addEventListener("wheel",e=>{e.preventDefault();W.rad=Math.max(2.5,Math.min(12,W.rad+e.deltaY*.005));closeOff=performance.now()+4000},{passive:false});
+$("#myVoxBtn").onclick=()=>{myVoice=!myVoice;const b=$("#myVoxBtn");b.textContent="My voice: "+(myVoice?"on":"off");b.setAttribute("aria-pressed",myVoice)};
+$("#camBtn").onclick=()=>{closeUps=!closeUps;const b=$("#camBtn");b.textContent="Close-ups: "+(closeUps?"on":"off");b.setAttribute("aria-pressed",closeUps)};
+
+/* ---------- interaction ---------- */
+const ray=new T.Raycaster(),ndc=new T.Vector2();
+let goal=null,held=null;
+function hint(t){$("#hint").textContent=t}
+function walkTo(x,z,then){x=Math.max(-3.7,Math.min(3.7,x));z=Math.max(-2.7,Math.min(2.7,z));if(me.pose==="sit"||me.pose==="lie")standUp();goal={x,z,then};me.pose="walk"}
+function standUp(){if(me.pose==="sit"||me.pose==="lie"){me.root.position.set(-2.55,0,me.root.position.z);me.pose="stand";me.sub=null}refreshActs()}
+function near(p,dist=.55){const dx=me.root.position.x-p.x,dz=me.root.position.z-p.z,l=Math.hypot(dx,dz)||1;return[p.x+dx/l*dist,p.z+dz/l*dist]}
+function face(x,z){me.root.rotation.y=Math.atan2(x-me.root.position.x,z-me.root.position.z)}
+function worldOf(o){const v=new T.Vector3();o.getWorldPosition(v);return v}
+function click(e){if(!S.started||S.ended||!me)return;const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+ const hits=ray.intersectObjects(scene.children,true);if(!hits.length)return;const h=hits[0],o=h.object,ud=o.userData;
+ if(docState==="held"){if(ud.kind==="floor"||ud.kind==="wall")walkTo(h.point.x,h.point.z);else hint("Your hands are full of doctor. Shake, yank or put them down.");return}
+ if(held){throwAt(h.point);return}
+ const it=ud.item;
+ if(it&&!it.broken&&!it.held){if(it===glasses&&glasses.attached){const p=worldOf(doc.head);const[nx,nz]=near(p,.6);hint("Going for the glasses...");walkTo(nx,nz,()=>{face(p.x,p.z);snatchGlasses()});return}
+  const p=worldOf(it.g);const[nx,nz]=near(p,.5);walkTo(nx,nz,()=>{face(p.x,p.z);grab(it)});return}
+ if(ud.kind==="door"){goDoor();return}
+ if(ud.kind==="plant"){waterPlant();return}
+ if(ud.kind==="board"){walkTo(-2.6,.9,()=>{face(-4,.1);openBoard()});return}
+ if(ud.kind==="couch"){walkTo(-2.55,Math.max(-.9,Math.min(1.1,h.point.z)),sitCouch);return}
+ if(ud.kind==="coffee"){walkTo(2.5,-2.15,()=>{face(2.5,-2.7);getDrink("coffee")});return}
+ if(ud.kind==="water"){walkTo(3.4,-2.0,()=>{face(3.55,-2.55);getDrink("water")});return}
+ if(o===shade||o.parent===lampG){const[nx,nz]=near({x:-2.35,z:-2.7},.6);walkTo(nx,nz,()=>{face(-2.35,-2.7);kickLamp()});return}
+ let n=o,onHead=false;while(n&&n!==doc.root){if(n===doc.head)onHead=true;n=n.parent}
+ if(n===doc.root&&onHead&&glasses.attached&&!glasses.broken){const p=worldOf(doc.head);const[nx,nz]=near(p,.6);hint("Going for the glasses...");walkTo(nx,nz,()=>{face(p.x,p.z);snatchGlasses()});return}
+ if(n===doc.root){if(docState&&docState!=="return")return;const[nx,nz]=near(doc.root.position,.7);hint("Going for the doctor...");walkTo(nx,nz,()=>{face(doc.root.position.x,doc.root.position.z);liftDoc()});return}
+ if(ud.kind==="floor"||ud.kind==="wall"){walkTo(h.point.x,h.point.z);return}}
+function grab(it){it.held=true;it.vel=null;held=it;me.holding=true;me.holdBig=!!it.big;hint("Holding "+it.name+". Click anywhere to throw it, or use the buttons.");refreshActs();
+ if(it.big){const c=it.g.position;items.forEach(o=>{if(o===it||o.held||o.broken||o.big||o.onFace)return;const p=o.g.position;if(Math.hypot(p.x-c.x,p.z-c.z)<.45&&p.y>.3){o.vel=new T.Vector3((Math.random()-.5)*2,1.5,(Math.random()-.5)*2);o.spin=new T.Vector3(5,0,5);o.flying=true}});
+  pop(pick(["HNNNGH!","BEAST MODE","LIFT!"]));act("lifts "+it.name+" high over their head","The patient just lifted "+it.name+" over their head with both hands. Things are getting physical. React with comic alarm.","Okay. Okay. Put "+it.name+" down. Slowly. We talk with words in this office.")}}
+function snatchGlasses(){glasses.attached=false;docFace().remove(glasses.g);scene.add(glasses.g);doc.squint=true;grab(glasses);pop("YOINK!");act("snatches the doctor's glasses right off their face","The patient just snatched the glasses off your face. You can't see well now.","Hey! My glasses! I can't see anything. You are a blurry crypto bro now. Give them back.")}
+function getDrink(kind){if(held)return;const g=kind==="coffee"?mugG("#fff"):glassG();if(kind==="coffee"){const top=cyl(.04,.04,.01,M("#6b3f1f"),0,.05,0,g)}g.position.copy(worldOf(me.armR.end));const it=item(kind==="coffee"?"a coffee cup":"a glass of water",kind==="coffee"?4:2,g,.05,{drink:kind});if(kind==="coffee"){S.bill+=4;updBill()}grab(it);
+ act(kind==="coffee"?"makes a $4 coffee at the machine":"pours a glass of water from the cooler",kind==="coffee"?"The patient made themselves a $4 coffee from your machine.":"The patient poured a glass of water, a healthy choice.")}
+function sitCouch(){me.satAt=performance.now();me.root.position.set(SEATX(),0,me.root.position.z);me.root.rotation.y=Math.PI/2;me.pose="sit";me.sub=null;hint("Sitting on the couch. Talk to the doctor, or crash out.");refreshActs()}
+function throwAt(p){const it=held;held=null;it.held=false;it.gentle=false;me.holding=false;me.holdBig=false;
+ const s=it.big?it.g.position.clone():worldOf(me.armR.end);face(p.x,p.z);const tf=it.big?.6:.45;it.g.position.copy(s);
+ it.vel=new T.Vector3((p.x-s.x)/tf,(p.y-s.y)/tf+.5*9.8*tf,(p.z-s.z)/tf);const sp=it.big?3:8;it.spin=new T.Vector3(Math.random()*sp,Math.random()*sp,Math.random()*sp);it.flying=true;if(it.big)pop("YEET!");
+ hint("Click the floor to walk. Click things to pick them up.");refreshActs()}
+function dropHeld(){const it=held;held=null;it.held=false;me.holding=false;me.holdBig=false;if(it.big){const f=fwd();it.g.position.set(me.root.position.x+f.x*.7,0,me.root.position.z+f.z*.7);it.g.rotation.set(0,me.root.rotation.y,0);it.flying=false;it.vel=null;refreshActs();return}it.vel=new T.Vector3(0,0,0);it.flying=true;it.gentle=true;it.landY=surfaceY(it.g.position,it)+it.half;refreshActs()}
+/* what's directly under a dropped thing: a table, desk, chair seat or the floor */
+const downRay=new T.Raycaster();
+function surfaceY(pos,it){const skip=new Set();[me&&me.root,doc&&doc.root,me&&me.phone,me&&me.faceAnchor,doc&&doc.faceAnchor].forEach(r=>r&&r.traverse(o=>skip.add(o)));shards.forEach(s=>skip.add(s.m));
+ const list=[];scene.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&!skip.has(o)&&!(o.userData.item===it)&&o.material&&o.material.visible!==false&&!(o.userData.item&&o.userData.item.held))list.push(o)});
+ downRay.set(new T.Vector3(pos.x,pos.y+.05,pos.z),new T.Vector3(0,-1,0));downRay.far=3;const h=downRay.intersectObjects(list,false).find(x=>x.face&&x.face.normal&&Math.abs(x.face.normal.clone().transformDirection(x.object.matrixWorld).y)>.6);return h?Math.max(0,h.point.y):0}
+function fwd(){return new T.Vector3(Math.sin(me.root.rotation.y),0,Math.cos(me.root.rotation.y))}
+function drink(){if(!held||!held.drink&&held!==items[1])return;me.drinkUntil=performance.now()+(me.human?4200:1800);act("takes a long dramatic sip","The patient takes a long, dramatic sip of "+held.name+".")}
+function kickLamp(){if(lampBroken)return;lampBroken=true;lampG.rotation.z=1.35;lampG.position.y=.05;lampLight.intensity=0;shade.material.emissiveIntensity=0;crashSound(true);pop("CRASH!");S.bill+=85;updBill();shake=.25;act("kicks the floor lamp over","The patient kicked over your floor lamp. It's broken: $85 on the bill. The room got darker.")}
+const shards=[];let shake=0;
+function breakItem(it,where){it.broken=true;it.flying=false;scene.remove(it.g);let col="#ccc";it.g.traverse(o=>{if(o.isMesh&&o.material.color)col="#"+o.material.color.getHexString()});
+ const nS=it.big?24:10,sz=it.big?2.4:1;for(let i=0;i<nS;i++){const m=new T.Mesh(new T.TetrahedronGeometry((.02+Math.random()*.035)*sz),M(col));m.position.copy(where);m.position.y=Math.max(.05,where.y);m.castShadow=true;scene.add(m);shards.push({m,v:new T.Vector3((Math.random()-.5)*3,1+Math.random()*2.5,(Math.random()-.5)*3),r:new T.Vector3(Math.random()*9,Math.random()*9,0)})}
+ crashSound(it.price>100);pop(pick(["CRASH!","SMASH!","OH NO!","KABOOM!"]));shake=.2;S.bill+=it.price;updBill();
+ if(it===glasses){doc.squint=true;act("breaks the doctor's glasses","The patient threw your glasses and they SHATTERED. $250 on the bill. You can barely see.")}
+ else act("breaks "+it.name+" ($"+it.price+")","The patient threw and broke "+it.name+". It costs $"+it.price+", total bill $"+S.bill+".")}
+function updBill(){$("#bill").textContent="$"+S.bill}
+
+/* the door: walk to the handle, reach, open or close it */
+function goDoor(){walkTo(1.42,-2.3,()=>{face(1.6,-2.88);me.reachUntil=performance.now()+900;setTimeout(()=>{doorOpen=!doorOpen;doorTarget=doorOpen?-1.55:0;doorSound(!doorOpen);if(!doorOpen)Q("door");hint(doorOpen?"Door open. Click the handle again to close it.":"Door closed.")},380)})}
+
+/* grabbing the doctor (cartoon slapstick) */
+let docState=null,docVel=null,dizzyUntil=0,docShakeUntil=0;
+function liftDoc(){if(held||docState)return;docState="held";doc.pose="dangle";me.liftDoc=true;goal=null;pop("YANK!");shake=.15;refreshActs();hint("You're holding the doctor. Click the floor to carry them around.");
+ act("grabs the doctor and yanks them up out of the chair, feet dangling in the air","The patient grabbed you and yanked you right up out of your chair. Your feet are dangling. This is cartoon slapstick: you are unhurt, just shocked and outraged in a funny way.","Put me DOWN. This is not in the treatment plan!")}
+function shakeDoc(){docShakeUntil=performance.now()+1600;shake=.25;pop(pick(["SHAKE SHAKE!","RATTLE!","WOBBLE!"]));
+ let note="The patient is shaking you like a piggy bank. Cartoon slapstick, you're unhurt but rattled.";
+ if(glasses.attached&&!glasses.broken){glasses.attached=false;const w=worldOf(doc.head);docFace().remove(glasses.g);scene.add(glasses.g);glasses.g.position.copy(w);glasses.vel=new T.Vector3((Math.random()-.5)*2,2,(Math.random()-.5)*2);glasses.spin=new T.Vector3(6,6,6);glasses.flying=true;doc.squint=true;note+=" Your glasses flew off your face."}
+ act("shakes the doctor like a piggy bank",note,"Bbbbbro! My whole lunch is moving! Stop!")}
+function yankDoc(){docState="fly";me.liftDoc=false;const f=fwd();docVel=new T.Vector3(f.x*3.6,3.2,f.z*3.6);doc.root.position.y=.9;doc.pose="fly";pop("YEET!");S.bill+=300;updBill();refreshActs();hint("Click the floor to walk. Click things to pick them up.");
+ act("yanks the doctor and flings them across the room","The patient flung you across your own office. You landed on the carpet. Cartoon slapstick: you're fine, just dizzy and dramatic. $300 'doctor's dignity' fee is on the bill.")}
+function putDownDoc(){me.liftDoc=false;docState="return";doc.root.position.y=0;doc.root.rotation.z=0;refreshActs();act("gently puts the doctor back down","The patient put you back on your feet. You straighten your clothes and head back to your chair.","Thank you. I'll be adding that to your file in red ink.")}
+function docHome(){docState=null;doc.root.position.set(DOCX(),0,.2);doc.root.rotation.set(0,-Math.PI/2,0);doc.pose="sit"}
+function docTick(dt,now){if(!doc||!docState)return;const r=doc.root;
+ if(docState==="held"){const f=fwd();r.position.set(me.root.position.x+f.x*.5,.38,me.root.position.z+f.z*.5);r.rotation.set(0,me.root.rotation.y+Math.PI,0);
+  if(docShakeUntil>now){r.position.x+=Math.sin(now*.05)*.12;r.position.y+=Math.abs(Math.sin(now*.07))*.18;r.rotation.z=Math.sin(now*.06)*.35}}
+ else if(docState==="fly"){docVel.y-=9.8*dt;r.position.addScaledVector(docVel,dt);r.rotation.x-=7*dt;
+  if(Math.abs(r.position.x)>3.5){docVel.x*=-.4;r.position.x=Math.sign(r.position.x)*3.5}if(Math.abs(r.position.z)>2.5){docVel.z*=-.4;r.position.z=Math.sign(r.position.z)*2.5}
+  if(r.position.y<=0&&docVel.y<0){r.position.y=0;r.rotation.set(0,r.rotation.y,0);doc.pose="floor";docState="dizzy";dizzyUntil=now+2800;crashSound(false);shake=.3;pop("THUD! 💫")}}
+ else if(docState==="dizzy"){if(now>dizzyUntil){docState="return";doc.pose="walk"}}
+ else if(docState==="return"){const tx=.42,tz=.2,dx=tx-r.position.x,dz=tz-r.position.z,d=Math.hypot(dx,dz);doc.pose="walk";
+  if(d<.06)docHome();else{const st=Math.min(d,1.1*dt);r.position.x+=dx/d*st;r.position.z+=dz/d*st;r.rotation.y=Math.atan2(dx,dz)}}}
+
+/* couch poses */
+const POSES={up:["sits up straight","sit",null],lean:["leans way back, arms spread across the couch, totally nonchalant","sit","lean"],cross:["crosses one leg over the other like a CEO","sit","cross"],slouch:["slouches deep into the couch","sit","slouch"],phone:["pulls out their phone and starts doom-scrolling charts mid-session","sit","phone"],relax:["lies back on the couch, hands behind their head, chilling","lie","relax"],curl:["curls up into a ball on the couch","lie","curl"]};
+function setPose(k){const[t,pose,sub]=POSES[k];if(pose==="lie")me.root.position.set(LIEX(),0,me.root.position.z);else me.root.position.set(SEATX(),0,me.root.position.z);me.root.rotation.y=Math.PI/2;me.pose=pose;me.sub=sub;refreshActs();
+ S.poseNote="Right now the patient "+t+" on your couch (you can see it; mention it only if it really fits, don't comment on every change).";meFocusUntil=performance.now()+3500}
+
+/* buttons */
+function refreshActs(){const a=$("#acts");if(!S.started||S.ended){a.innerHTML="";return}let h="";
+ if(docState==="held")h+='<button data-a="dshake" class="hot">Shake them</button><button data-a="dyank" class="hot">Yank them away</button><button data-a="ddown">Put them down</button>';
+ else if(held){h+='<button data-a="throw" class="hot">Throw it</button><button data-a="drop">Drop it</button>';if(held.drink||held===items[1])h+='<button data-a="drink">Drink</button>';if(held===glasses&&!glasses.broken)h+='<button data-a="give">Give glasses back</button>'}
+ else if(me.pose==="sit"||me.pose==="lie"){const cur=me.sub||(me.pose==="sit"?"up":"sob");const P=[["up","Sit up"],["lean","Lean back"],["cross","Cross legs"],["slouch","Slouch"],["phone","Scroll phone"],["relax","Lie down"],["curl","Curl up"]];
+  P.forEach(([k,l])=>{if(k!==cur)h+='<button data-pose="'+k+'">'+l+'</button>'});h+='<button data-a="stand">Stand up</button>';if(cur!=="sob")h+='<button data-a="crash" class="hot">Crash out</button>'}
+ else h+='<button data-a="couch">Sit on the couch</button><button data-a="rage" class="hot">Rage</button>';
+ h+='<button data-a="pay" class="gold">Pay the bill</button>';a.innerHTML=h}
+$("#acts").onclick=e=>{const pb=e.target.closest("[data-pose]");if(pb){setPose(pb.dataset.pose);return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="throw"){const f=new T.Vector3(Math.sin(me.root.rotation.y),0,Math.cos(me.root.rotation.y));const p=me.root.position.clone().add(f.multiplyScalar(2.5));p.y=.1;throwAt(p)}
+ if(a==="dshake")shakeDoc();if(a==="dyank")yankDoc();if(a==="ddown")putDownDoc();
+ if(a==="drop")dropHeld();if(a==="drink")drink();
+ if(a==="give"){const p=worldOf(doc.head);const[nx,nz]=near(p,.6);walkTo(nx,nz,()=>{face(p.x,p.z);held=null;me.holding=false;glasses.held=false;glasses.attached=true;scene.remove(glasses.g);docFace().add(glasses.g);glasses.g.position.set(0,.025,.14);glasses.g.rotation.set(0,0,0);doc.squint=false;refreshActs();act("gives the glasses back","The patient gave your glasses back. You can see again.")})}
+ if(a==="couch")walkTo(-2.55,.2,sitCouch);
+ if(a==="stand"){standUp();S.poseNote="";meFocusUntil=performance.now()+2500;hint("Click the floor to walk. Click things to pick them up.")}
+ if(a==="crash"){me.pose="lie";me.sub=null;me.root.position.set(LIEX(),0,me.root.position.z);refreshActs();S.poseNote="Right now the patient is crashed out sideways on your couch, sobbing dramatically.";meFocusUntil=performance.now()+3500}
+ if(a==="rage"){Q("rage");lastChaos=performance.now();me.angryUntil=performance.now()+2200;shake=.15;act("throws both arms up and screams at the ceiling","The patient is raging: arms up, screaming at the ceiling about the market.")}
+ if(a==="pay"){if(!S.bill){addMsg("doc",DOCS[S.doc].name,"You owe nothing. Suspiciously well-behaved.");return}const t=S.bill;Q("pay");S.bill=0;updBill();repairAll();addMsg("doc",DOCS[S.doc].name,"Paid $"+t+" in full. The cleaner has glued everything back together. Pretend money, real growth.")}};
+function repairAll(){if(docState){me.liftDoc=false;docHome();refreshActs()}items.forEach(it=>{if(it.broken&&!it.drink){it.broken=false;it.vel=null;it.flying=false;if(it===glasses){glasses.attached=true;docFace().add(it.g);it.g.position.set(0,.025,.14);it.g.rotation.set(0,0,0);doc.squint=false}else{scene.add(it.g);it.g.position.copy(it.home);it.g.rotation.copy(it.homeRot)}}});
+ shards.forEach(s=>scene.remove(s.m));shards.length=0;if(lampBroken){lampBroken=false;lampG.rotation.z=0;lampG.position.y=0;lampLight.intensity=1.1;shade.material.emissiveIntensity=.6}}
+
+/* ---------- missions, patient file, music ---------- */
+const MISSIONS={
+ talk3:["Open up","Tell the doctor 3 things",3],mic:["Use your words","Say something out loud with the mic",1],
+ break1:["Oops","Break something",1],bill500:["Big spender","Run the bill past $500",1],glasses:["Four eyes","Steal the doctor's glasses",1],
+ shake:["Piggy bank","Shake the doctor",1],yank:["Air mail","Fling the doctor across the room",1],throwbig:["Furniture flight","Throw a chair or a table",1],
+ poses3:["Get comfy","Try 3 different couch poses",3],drink:["Hydrate","Grab a coffee or water and take a sip",1],lamp:["Lights out","Kick over the floor lamp",1],
+ door:["Privacy please","Close the door yourself",1],rage:["Let it out","Rage at the ceiling",1],calm:["Inner peace","Sit on the couch for 40 seconds without breaking anything",1],
+ pay:["Responsible adult","Pay off your damage bill",1],water:["Green thumb","Water your plant in the corner",1],bonk:["Bullseye","Hit the doctor with something you threw",1]};
+const RANKS=[[0,"Paper Hands"],[3,"Bag Holder"],[7,"Dip Buyer"],[12,"HODLer"],[20,"Diamond Hands"],[32,"Therapist's Favorite"]];
+const FILEKEY="hodl3d_patient_file_v1";
+let PF={visits:0,done:0,ever:[],last:null,cur:null};
+try{const j=JSON.parse(localStorage.getItem(FILEKEY)||"null");if(j&&typeof j==="object")PF=Object.assign(PF,j)}catch(e){}
+function saveFile(){try{localStorage.setItem(FILEKEY,JSON.stringify(PF))}catch(e){}}
+const rankOf=n=>RANKS.filter(r=>n>=r[0]).pop()[1];
+const nextRank=n=>RANKS.find(r=>r[0]>n);
+let MS=[],mProg={},poseSeen=new Set(),lastChaos=0,setsDone=0;
+function newMissions(){const pool=Object.keys(MISSIONS).filter(k=>!MS.some(m=>m.k===k)&&!(k==="pay"&&!S.bill)&&!(k==="mic"&&!dict&&!(window.SpeechRecognition||window.webkitSpeechRecognition)));
+ const fresh=pool.filter(k=>!PF.ever.includes(k)),pickFrom=(fresh.length>=3?fresh:pool).slice().sort(()=>Math.random()-.5);
+ MS=pickFrom.slice(0,3).map(k=>({k,n:0,done:false}));renderMissions()}
+function Q(k,amt){if(!S.started)return;const m=MS.find(x=>x.k===k&&!x.done);if(!m)return;m.n=amt!=null?Math.max(m.n,amt):m.n+1;
+ if(m.n>=MISSIONS[k][2]){m.done=true;PF.done++;setTimeout(()=>growPlant(1,"goal done"),1200);if(!PF.ever.includes(k))PF.ever.push(k);saveFile();chime();pop("MISSION DONE!");
+  const r0=rankOf(PF.done-1),r1=rankOf(PF.done);if(r0!==r1)setTimeout(()=>{pop("RANK UP!");addMsg("act","patient file","New rank: "+r1+".")},900);
+  if(MS.every(x=>x.done)){setsDone++;setTimeout(()=>{ask(null,"The patient just finished all of today's session goals (the last one: "+MISSIONS[k][1].toLowerCase()+"). Their rank in your file is now "+rankOf(PF.done)+". Congratulate them in character, briefly, then hand out new goals.","Look at you. Goals complete. I'm writing 'thriving, technically' in your file.");newMissions()},1800)}}
+ renderMissions()}
+function renderMissions(){const el=$("#missions");if(!el)return;const nr=nextRank(PF.done);
+ el.innerHTML='<div class="mhead"><b>Session goals</b><span>'+rankOf(PF.done)+(nr?' · '+(nr[0]-PF.done)+' to '+nr[1]:'')+'</span></div>'+MS.map(m=>{const[t,d,n]=MISSIONS[m.k];return '<div class="mrow'+(m.done?' done':'')+'"><i>'+(m.done?'✓':'')+'</i><div><b>'+t+'</b><small>'+d+(n>1&&!m.done?' ('+m.n+'/'+n+')':'')+'</small></div></div>'}).join("")}
+function fileNote(){const L=PF.last;if(!L)return"";const days=Math.round((Date.now()-L.t)/864e5);const when=days<1?"earlier today":days===1?"yesterday":days+" days ago";
+ return "\nPATIENT FILE (you remember this patient): this is visit #"+PF.visits+". Last visit was "+when+" with "+L.doc+"."+(L.bill?" They left with $"+L.bill+" of pretend damage.":"")+(L.broke&&L.broke.length?" They broke: "+L.broke.slice(0,4).join(", ")+".":"")+(L.topics&&L.topics.length?" They talked about: "+L.topics.map(t=>'"'+t+'"').join("; ")+".":"")+(L.fb&&L.fb.feel?" They left last time feeling "+L.fb.feel+(L.fb.stars?" and rated the session "+L.fb.stars+"/5":"")+(L.fb.note?" (they wrote: \""+L.fb.note+"\")":"")+".":"")+" Their plant in your office is a "+PLANT[plantLevel()][1].toLowerCase()+(plantWilted()?" and it looks thirsty because they stayed away":"")+"."+" Their rank is "+rankOf(PF.done)+". Bring up ONE detail from last time naturally, like a therapist who remembers (only in a greeting or when it fits)."}
+function startVisit(){setTimeout(()=>growPlant(1,"you showed up"),9000);PF.visits++;PF.cur={t:Date.now(),doc:DOCS[S.doc].name,bill:0,broke:[],topics:[]};saveFile();newMissions()}
+function logVisit(f){if(!PF.cur)return;f(PF.cur);PF.cur.bill=Math.max(PF.cur.bill,S.bill);saveFile()}
+function closeVisit(){if(PF.cur&&(PF.cur.topics.length||PF.cur.bill||PF.cur.broke.length||PF.cur.fb)){PF.last=PF.cur}saveFile()}
+addEventListener("pagehide",closeVisit);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")closeVisit()});
+function showFile(){const L=PF.last,el=$("#fileCard");el.querySelector(".fbody").innerHTML=
+ '<p><b>Patient:</b> '+esc(S.name||PF.name||"Anonymous Degen")+'</p><p><b>Visits:</b> '+PF.visits+'</p><p><b>Rank:</b> '+rankOf(PF.done)+' ('+PF.done+' goals done)</p>'+
+ (L?'<p><b>Last visit:</b> '+new Date(L.t).toLocaleDateString()+' with '+esc(L.doc)+(L.bill?', $'+L.bill+' damage':'')+'</p>'+(L.topics.length?'<p><b>You talked about:</b> '+L.topics.map(esc).join(" · ")+'</p>':''):'<p>No past visits on file yet.</p>')+'<p><b>Your plant:</b> '+PLANT[plantLevel()][1]+(plantWilted()?' (thirsty!)':'')+'</p>'+moodCal();
+ el.hidden=false}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}
+/* sounds */
+function tone(f,dur,type,vol,when){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+function chime(){[784,988,1319].forEach((f,i)=>tone(f,.5,"triangle",.12,i*.09))}
+function pickSound(){tone(520,.08,"square",.05);tone(780,.08,"square",.04,.05)}
+function whoosh(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,len=AC.sampleRate*.45,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len);
+ const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;bp.type="bandpass";bp.Q.value=1.2;bp.frequency.setValueAtTime(400,t);bp.frequency.exponentialRampToValueAtTime(2400,t+.4);g.gain.value=.35;s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start(t)}catch(e){}}
+function step(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,len=AC.sampleRate*.07,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);
+ const s=AC.createBufferSource(),lp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;lp.type="lowpass";lp.frequency.value=380;g.gain.value=.5;s.connect(lp);lp.connect(g);g.connect(AC.destination);s.start(t)}catch(e){}}
+/* soft lo-fi room music, made live (no files): slow jazzy chords, ducks while anyone talks */
+let music=null,musicOn=true;try{musicOn=localStorage.getItem("hodl3d_music")!=="off"}catch(e){}
+function startMusic(){if(music||!musicOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const out=AC.createGain();out.gain.value=0;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1100;lp.connect(out);out.connect(AC.destination);
+ const CH=[[174.6,220,261.6,329.6],[164.8,196,246.9,293.7],[146.8,174.6,220,261.6],[130.8,164.8,196,246.9]];let i=0;
+ const play=()=>{const t=AC.currentTime;CH[i%4].forEach((f,j)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=j?"triangle":"sine";o.frequency.value=j?f:f/2;o.detune.value=(Math.random()-.5)*8;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(j?.05:.09,t+.9);g.gain.linearRampToValueAtTime(.0001,t+4.2);o.connect(g);g.connect(lp);o.start(t);o.stop(t+4.4)});
+  if(Math.random()<.7){const n=CH[i%4][1+Math.floor(Math.random()*3)]*2;[0,1.1,2.3].forEach(dl=>{if(Math.random()<.6)tone(n*(Math.random()<.5?1:1.5),.7,"sine",.018,dl)})}i++};
+ play();const iv=setInterval(play,4000);music={out,iv};duckTick()}catch(e){}}
+function stopMusic(){if(!music)return;clearInterval(music.iv);try{music.out.disconnect()}catch(e){}music=null}
+function duckTick(){if(!music)return;const nw=performance.now(),talking=(typeof ttsState!=="undefined"&&ttsState!=="idle")||talkUntil>nw||meTalkUntil>nw||micTalkUntil>nw||listening||!!rec;music.out.gain.setTargetAtTime(talking?.06:.3,AC.currentTime,talking?.15:.8);setTimeout(duckTick,300)}
+function setMusic(on){musicOn=on;try{localStorage.setItem("hodl3d_music",on?"on":"off")}catch(e){}const b=$("#musicBtn");b.textContent="Music: "+(on?"on":"off");b.setAttribute("aria-pressed",on);on?startMusic():stopMusic()}
+/* hook missions into what already happens in the room */
+{const o=breakItem;breakItem=function(it,w){o(it,w);Q("break1");logVisit(v=>v.broke.push(it.name));lastChaos=performance.now()}}
+{const o=grab;grab=function(it){o(it);pickSound();if(it===glasses)Q("glasses")}}
+{const o=throwAt;throwAt=function(p){const big=held&&held.big;o(p);whoosh();if(big)Q("throwbig");lastChaos=performance.now()}}
+{const o=shakeDoc;shakeDoc=function(){o();Q("shake");lastChaos=performance.now()}}
+{const o=yankDoc;yankDoc=function(){o();whoosh();Q("yank");lastChaos=performance.now()}}
+{const o=setPose;setPose=function(k){o(k);poseSeen.add(k);Q("poses3",poseSeen.size)}}
+{const o=drink;drink=function(){o();Q("drink")}}
+{const o=kickLamp;kickLamp=function(){o();Q("lamp");lastChaos=performance.now()}}
+{const o=bonkSound;bonkSound=function(){o();Q("bonk")}}
+{const o=updBill;updBill=function(){o();if(S.bill>=500)Q("bill500");logVisit(()=>{})}}
+
+$("#fileBtn").onclick=showFile;$("#fileClose").onclick=()=>$("#fileCard").hidden=true;$("#fileCard").onclick=e=>{if(e.target.id==="fileCard")e.currentTarget.hidden=true};
+$("#shredBtn").onclick=()=>{PF={visits:S.started?1:0,done:0,ever:[],last:null,cur:PF.cur};saveFile();showFile();renderMissions();pop("SHREDDED!")};
+$("#musicBtn").onclick=()=>setMusic(!musicOn);$("#musicBtn").textContent="Music: "+(musicOn?"on":"off");$("#musicBtn").setAttribute("aria-pressed",musicOn);
+if(PF.visits&&PF.name){$("#sName").value=PF.name;const w=$("#welcome");w.hidden=false;w.textContent="Welcome back, "+PF.name+". Visit #"+(PF.visits+1)+" · Rank: "+rankOf(PF.done)+". Your doctor remembers you."}
+/* ---------- mood calendar ---------- */
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function moodCal(){const byDay={};(PF.moods||[]).forEach(m=>byDay[dayKey(m.t)]=m);const now=new Date();now.setHours(12,0,0,0);
+ let cells="",streak=0,counting=true;
+ for(let i=27;i>=0;i--){const t=now.getTime()-i*864e5,m=byDay[dayKey(t)],cls=m?(m.after||"same"):"none";
+  cells+='<i class="mc '+cls+(i===0?' today':'')+'" title="'+new Date(t).toLocaleDateString()+(m?': left feeling '+(m.after||"same"):'')+'"></i>'}
+ for(let i=0;i<60;i++){const has=byDay[dayKey(now.getTime()-i*864e5)];if(has)streak++;else if(i>0)break}
+ const n={better:0,same:0,worse:0};(PF.moods||[]).forEach(m=>n[m.after||"same"]++);
+ return '<div class="mcal"><div class="mhd"><b>Mood calendar</b><span>'+(streak?streak+'-day streak':'No streak yet')+'</span></div><div class="mgrid">'+cells+'</div><div class="mkey"><span><i class="mc better"></i>Better '+n.better+'</span><span><i class="mc same"></i>Same '+n.same+'</span><span><i class="mc worse"></i>Worse '+n.worse+'</span></div></div>'}
+
+/* ---------- the plant: grows with visits, goals and watering, wilts if you stay away ---------- */
+const PLANT=[[0,"Seed"],[2,"Sprout"],[5,"Seedling"],[9,"Little plant"],[14,"Bushy plant"],[20,"Blooming plant"],[28,"Mighty tree"]];
+PF.plant=PF.plant||{pts:0,lastWater:0};
+const plantLevel=()=>PLANT.filter(p=>PF.plant.pts>=p[0]).length-1;
+const plantWilted=()=>PF.last&&PF.last.t&&Date.now()-PF.last.t>3*864e5&&!(PF.plant.lastWater>PF.last.t);
+const plantG=new T.Group();plantG.position.set(-3.45,0,-2.35);scene.add(plantG);
+function buildPlant(){while(plantG.children.length)plantG.remove(plantG.children[0]);const lv=plantLevel(),wilt=plantWilted();
+ const pot=cyl(.2,.15,.32,M("#b5653a",{roughness:.8}),0,.16,0,plantG);cyl(.21,.21,.04,M("#9a5230"),0,.32,0,plantG);cyl(.18,.18,.02,M("#3b2a1c"),0,.31,0,plantG);
+ const leafM=M(wilt?"#8a7a3a":"#4f9a4a",{roughness:.7}),stemM=M(wilt?"#6b5a2a":"#3f7a35");
+ if(lv===0){sph(.035,M("#6b4a2a"),0,.34,0,plantG)}
+ const stems=[0,1,2,3,5,7,9][lv],h=[0,.12,.22,.35,.5,.65,.95][lv];
+ for(let i=0;i<stems;i++){const a=i/stems*Math.PI*2+i*.7,lean=(wilt?.9:.25)+(i%3)*.08,sg=new T.Group();sg.position.set(Math.cos(a)*.05,.32,Math.sin(a)*.05);sg.rotation.set(Math.sin(a)*lean,0,-Math.cos(a)*lean);plantG.add(sg);
+  const hh=h*(.75+(i%4)*.12);cyl(.008,.012,hh,stemM,0,hh/2,0,sg);
+  for(let k=1;k<=Math.max(1,Math.round(hh/.12));k++){const lf=new T.Mesh(new T.SphereGeometry(.05,8,6),leafM);lf.scale.set(1,.25,.55);lf.position.set(k%2?.04:-.04,hh*k/Math.max(1,Math.round(hh/.12)),0);lf.rotation.z=(k%2?-1:1)*(wilt?-.6:.5);lf.castShadow=true;sg.add(lf)}
+  if(lv>=5&&!wilt&&i%2===0)sph(.03,M(i%4?"#ff8fb1":"#ffd166",{emissive:"#ff8fb1",emissiveIntensity:.15}),0,hh+.02,0,sg)}
+ if(lv>=6){cyl(.04,.06,.5,M("#6b4a2a"),0,.55,0,plantG)}
+ plantG.traverse(o=>{if(o.isMesh){o.userData.kind="plant";o.castShadow=true}})}
+buildPlant();
+function growPlant(n,why){const before=plantLevel();PF.plant.pts+=n;saveFile();const after=plantLevel();if(after>before){buildPlant();pop("🌱 "+PLANT[after][1]+"!");chime();addMsg("act","your plant","Your plant grew into a "+PLANT[after][1].toLowerCase()+(why?" ("+why+")":"")+".")}}
+function waterPlant(){walkTo(-3.0,-2.0,()=>{face(-3.45,-2.35);me.reachUntil=performance.now()+1200;
+ const today=dayKey(Date.now()),wasWilt=plantWilted();
+ if(dayKey(PF.plant.lastWater||0)===today){hint("Your "+PLANT[plantLevel()][1].toLowerCase()+" is already watered today. Overwatering is also a red candle.");return}
+ PF.plant.lastWater=Date.now();saveFile();tone(330,.25,"sine",.08);tone(392,.3,"sine",.06,.15);pop("💧");if(wasWilt)buildPlant();growPlant(1,"you watered it");Q("water");
+ hint("You watered your "+PLANT[plantLevel()][1].toLowerCase()+". Come back tomorrow to water it again.")})}
+
+/* ---------- notes board: anonymous notes from other patients (shared) ---------- */
+const board=new T.Group();board.position.set(-3.96,1.78,.1);board.rotation.y=Math.PI/2;scene.add(board);
+box(1.3,.8,.04,M("#6b4a2a"),0,0,0,board);box(1.2,.7,.02,M("#c49a6c",{roughness:1}),0,0,.02,board);
+const noteCols=["#fff3a3","#ffd1e0","#cde8ff","#d7f5c8"];const notePapers=[];
+for(let i=0;i<7;i++){const n=box(.2,.18,.006,M(noteCols[i%4]),-.45+(i%4)*.3+(i>3?.15:0),i>3?-.17:.13,.034,board);n.rotation.z=(Math.random()-.5)*.25;n.visible=false;notePapers.push(n);sph(.012,M("#e04848"),n.position.x,n.position.y+.07,.04,board)}
+const bh=document.createElement("canvas");bh.width=256;bh.height=40;{const x=bh.getContext("2d");x.fillStyle="#fff8e6";x.fillRect(0,0,256,40);x.fillStyle="#3a2a18";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("NOTES FROM PATIENTS",128,28)}
+{const t=new T.Mesh(new T.PlaneGeometry(.6,.09),new T.MeshBasicMaterial({map:new T.CanvasTexture(bh)}));t.position.set(0,.44,.03);board.add(t)}
+board.traverse(o=>{if(o.isMesh)o.userData.kind="board"});board.visible=false;
+let ndb=null,nuser=null,myId=null,notes=[],noteUnsub=null;
+(async()=>{try{[ndb,nuser]=await Promise.all([window.claude?.use?.("db")??null,window.claude?.use?.("user")??null]);myId=nuser?await nuser.id():null}catch(e){ndb=null}
+ if(!ndb)return;const to=setTimeout(()=>{$("#nStatus").textContent="The board is taking a while to load."},10000);
+ try{noteUnsub=ndb.collection("notes").orderBy("t","desc").limit(40).onSnapshot(s=>{clearTimeout(to);notes=s.docs.map(d=>Object.assign({id:d.id},d.data()));notePapers.forEach((n,i)=>n.visible=i<notes.length);renderNotes()},e=>{clearTimeout(to);$("#nStatus").textContent="The board couldn't load right now."})}catch(e){}})();
+const NMOOD={rekt:"🩸 Rekt",hodl:"💎 Holding",calm:"🌿 Calm",moon:"🚀 Hopeful"};
+function renderNotes(){const L=$("#noteList");if(!L)return;L.textContent="";
+ if(!ndb){$("#nStatus").textContent="The notes board needs you to be signed in to Claude.";$("#noteForm").hidden=true;return}
+ $("#nStatus").textContent=notes.length?"":"No notes yet. Be the first to leave one.";
+ notes.forEach(n=>{const d=document.createElement("div");d.className="note"+(n.id===myId?" mine":"");const m=document.createElement("small");m.textContent=(NMOOD[n.mood]||"")+" · "+(n.t?new Date(n.t).toLocaleDateString():"")+(n.id===myId?" · yours":"");const p=document.createElement("p");p.textContent=String(n.text||"").slice(0,160);d.append(p,m);L.append(d)});
+ const mine=notes.find(n=>n.id===myId);$("#noteText").placeholder=mine?"Update your note...":"Down 40% and still here. You got this, stranger.";$("#delNote").hidden=!mine}
+let nMood="hodl";
+function openBoard(){$("#boardCard").hidden=false;renderNotes()}
+$("#noteMoods").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;nMood=b.dataset.m;$("#noteMoods").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("#noteForm").onsubmit=async e=>{e.preventDefault();const t=$("#noteText").value.trim().slice(0,160);if(!t||!ndb||!myId)return;
+ const sv=(CLEAR.test(t)||UNSURE.test(t))?safety(t):null;if(sv){$("#boardCard").hidden=true;addMsg("care",DOCS[S.doc].name+", without the jokes",sv);return}
+ const b=$("#noteSend");b.disabled=true;try{await ndb.collection("notes").doc(myId).set({text:t,mood:nMood,t:Date.now()});$("#noteText").value="";Q("note");pop("📌 PINNED!")}catch(err){$("#nStatus").textContent=err&&err.code==="not_granted"?"You can read the notes, but this copy doesn't let you post. Ask the owner for edit access.":"Couldn't pin your note. Try again in a moment."}b.disabled=false};
+$("#delNote").onclick=async()=>{if(!ndb||!myId)return;try{await ndb.collection("notes").doc(myId).delete()}catch(e){}};
+$("#boardClose").onclick=()=>$("#boardCard").hidden=true;$("#boardCard").addEventListener("click",e=>{if(e.target.id==="boardCard")e.currentTarget.hidden=true});
+
+/* ---------- timed sessions: countdown, wrap-up, feedback, certificate ---------- */
+let sessEnd=0,sessStart=0,warned=false,ending=false,overtime=0;
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function startClock(){sessStart=Date.now();sessEnd=sessStart+(+S.len||10)*60000;warned=false;ending=false;$("#clockLn").hidden=false;clockTick()}
+function clockTick(){if(!sessEnd||ending)return;const left=sessEnd-Date.now();$("#clock").textContent=fmt(left);$("#clockLn").classList.toggle("low",left<60000);
+ if(!warned&&left<60000&&left>0){warned=true;setTimeout(()=>ask(null,"There is about ONE MINUTE left in the session. In character, gently let the patient know time is nearly up, one short sentence.","We have about a minute left. Let's land this plane gently."),S.busy?2500:0)}
+ if(left<=0){timeUp();return}setTimeout(clockTick,500)}
+function timeUp(){ending=true;$("#clock").textContent="0:00";
+ if(careShown){sessEnd=Date.now()+5*60000;ending=false;clockTick();return} /* never cut someone off after a serious moment */
+ const go=()=>{ask(null,"The session time is up. Wrap up in character in 2 short sentences: one funny takeaway about what actually happened in this session, then one kind sentence for the patient.","And that's our time. You survived, which is the whole treatment plan.");
+  const wait=()=>{if(S.busy||isTalking("doc",performance.now()))return setTimeout(wait,400);setTimeout(showEnd,700)};setTimeout(wait,800)};
+ S.busy?setTimeout(go,2500):go()}
+let fb={stars:0,feel:""};
+function showEnd(){fb={stars:0,feel:""};const c=$("#endCard");c.querySelectorAll("[data-star]").forEach(b=>b.setAttribute("aria-pressed","false"));c.querySelectorAll("[data-feel]").forEach(b=>b.setAttribute("aria-pressed","false"));$("#fbNote").value="";c.hidden=false}
+$("#endCard").onclick=e=>{const s=e.target.closest("[data-star]"),f=e.target.closest("[data-feel]");
+ if(s){fb.stars=+s.dataset.star;$("#endCard").querySelectorAll("[data-star]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.star<=fb.stars))}
+ if(f){fb.feel=f.dataset.feel;$("#endCard").querySelectorAll("[data-feel]").forEach(b=>b.setAttribute("aria-pressed",b===f))}};
+function saveFb(){fb.note=$("#fbNote").value.trim().slice(0,120);logVisit(v=>{v.fb={stars:fb.stars,feel:fb.feel,note:fb.note,before:S.mood,mins:Math.round((Date.now()-sessStart)/60000)}});
+ try{PF.moods=(PF.moods||[]).concat([{t:Date.now(),before:S.mood,after:fb.feel||"same",stars:fb.stars}]).slice(-60);saveFile()}catch(e){}}
+$("#moreBtn").onclick=()=>{saveFb();$("#endCard").hidden=true;overtime++;sessEnd=Date.now()+5*60000;warned=false;ending=false;S.bill+=50;updBill();clockTick();
+ act("books 5 more minutes","The patient wants 5 more minutes after the session ended"+(fb.feel?" (they say they feel "+fb.feel+" so far)":"")+". Joke about the $50 overtime fee (pretend money) and carry on.","Five more minutes? That's $50 of overtime. Pretend money, real feelings. Go on.")};
+$("#endBtn").onclick=()=>{saveFb();$("#endCard").hidden=true;S.ended=true;closeVisit();refreshActs();hint(S.name+" heads out...");
+ const cert=makeCert();
+ standUp();setTimeout(()=>walkTo(1.2,-1.7,()=>{doorTarget=-1.55;doorSound(false);setTimeout(()=>{goal={x:1.2,z:-3.6,then:()=>{me.root.visible=false;doorTarget=0;setTimeout(()=>doorSound(true),420);setTimeout(()=>cert.then(showCert),900)}};me.pose="walk"},600)}),300)};
+async function makeCert(){const d=DOCS[S.doc],mins=Math.max(1,Math.round((Date.now()-sessStart)/60000)),done=MS.filter(m=>m.done).length+setsDone*3;
+ const broke=(PF.last&&PF.last.broke)||[];const facts="Patient "+S.name+", "+mins+" minutes with "+d.name+". Came in feeling "+S.mood+", leaves feeling "+(fb.feel||"the same")+", rated the session "+(fb.stars||"no")+" stars"+(fb.note?" and said: \""+fb.note+"\"":"")+". Damage bill $"+S.bill+(broke.length?", broke: "+broke.slice(0,5).join(", "):"")+". Goals done: "+done+". Talked about: "+((PF.last&&PF.last.topics)||[]).join("; ");
+ let lines=["DIAGNOSIS: Acute Chart-Watching Syndrome, stable.","PRESCRIPTION: One glass of water and zero leverage before breakfast.","NOTE: Brave enough to show up. That counts."];
+ if(sample){try{const {text}=await sample([{role:"user",content:"You are "+d.name+" ("+d.persona+") writing a FUNNY, kind certificate for a crypto therapy comedy game. Facts: "+facts+"\nWrite exactly 3 lines, plain text, no markdown, each under 18 words:\nDIAGNOSIS: a made-up funny condition based on the facts\nPRESCRIPTION: a silly but genuinely healthy suggestion (no financial advice, no prices)\nNOTE: one warm, specific sentence from the doctor"}],{modelTier:"quick",cache:false});
+  const got=text.split("\n").map(x=>x.trim()).filter(x=>/^(DIAGNOSIS|PRESCRIPTION|NOTE):/i.test(x));if(got.length>=2)lines=got.slice(0,3)}catch(e){}}
+ return {lines,mins,done,d}}
+function showCert(c){const el=$("#certCard"),grab=k=>(c.lines.find(l=>l.toUpperCase().startsWith(k))||"").replace(/^[A-Z]+:\s*/i,"");
+ $("#certName").textContent=S.name;$("#certDate").textContent=new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
+ $("#certDx").textContent=grab("DIAGNOSIS");$("#certRx").textContent=grab("PRESCRIPTION");$("#certNote").textContent=grab("NOTE");
+ const feel={better:"Better",same:"About the same",worse:"Worse"}[fb.feel]||"Not sure";
+ $("#certStats").innerHTML=[["Time on the couch",c.mins+" min"],["Mood in",{green:"Green",red:"Red",numb:"Numb"}[S.mood]],["Mood out",feel],["Damage bill","$"+S.bill],["Goals done",c.done],["Rank",rankOf(PF.done)]].map(([k,v])=>"<div><small>"+k+"</small><b>"+esc(v)+"</b></div>").join("");
+ $("#certSig").textContent=c.d.name;el.hidden=false;chime()}
+$("#againBtn").onclick=()=>location.reload();$("#certClose").onclick=()=>$("#certCard").hidden=true;
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(me&&(me.pose==="sit"||me.pose==="lie")&&!held&&!docState&&now-Math.max(lastChaos,me.satAt||0)>40000)Q("calm");
+ if(me&&goal){me.stepT=(me.stepT||0)+dt;if(me.stepT>(me.human?.55:.4)){me.stepT=0;step()}}
+ if(me){if(goal){const dx=goal.x-me.root.position.x,dz=goal.z-me.root.position.z,d=Math.hypot(dx,dz);if(d<.05){const g=goal;goal=null;me.pose="stand";g.then&&g.then();refreshActs()}else{const st=Math.min(d,(me.human?(me.g==="f"?1.25:1.05):1.7)*dt);me.root.position.x+=dx/d*st;me.root.position.z+=dz/d*st;me.root.rotation.y=Math.atan2(dx,dz)}}
+  animate(me,dt,now)}
+ docTick(dt,now);doorG.rotation.y+=(doorTarget-doorG.rotation.y)*(1-Math.exp(-5*dt));if(doc)animate(doc,dt,now);
+ items.forEach(it=>{if(it.held&&it.big){const f=fwd();it.g.position.set(me.root.position.x+f.x*.12,1.62,me.root.position.z+f.z*.12);it.g.rotation.set(0,me.root.rotation.y,0);return}
+  if(it.held){const p=worldOf(me.armR.end);it.g.position.copy(p);it.g.position.y-=.02;it.g.rotation.set(0,me.root.rotation.y,0);return}
+  if(it.flying&&it.vel){it.vel.y-=9.8*dt;it.g.position.addScaledVector(it.vel,dt);if(it.spin){it.g.rotation.x+=it.spin.x*dt;it.g.rotation.z+=it.spin.z*dt}
+   const p=it.g.position,sp=it.vel.length();
+   if(doc&&!it.hitDoc&&p.distanceTo(worldOf(doc.head))<(it.big?.65:.3)){it.hitDoc=true;bonkSound();pop("BONK!");it.vel.multiplyScalar(-.3);act("hits the doctor with "+it.name,"The patient just hit you on the head with "+it.name+". Ow.","OW. That was my head. That will be one apology and a cold compress.")}
+   const out=Math.abs(p.x)>3.9||p.z<-2.9||p.z>2.9;
+   if(p.y<=(it.gentle&&it.landY!=null?it.landY:it.half)||out){if(sp>3.2&&!it.soft&&!it.gentle&&(it.price>0)){breakItem(it,p.clone());return}if(it.gentle){it.vel.set(0,0,0);it.gentle=false;p.y=it.landY!=null?it.landY:it.half;it.landY=null;it.flying=false;it.vel=null;it.g.rotation.x=0;it.g.rotation.z=0;return}
+    p.y=Math.max(p.y,it.half);p.x=Math.max(-3.85,Math.min(3.85,p.x));p.z=Math.max(-2.85,Math.min(2.85,p.z));
+    if(sp<1){it.flying=false;it.vel=null;it.hitDoc=false;it.g.rotation.x=0;it.g.rotation.z=0}else{it.vel.y=Math.abs(it.vel.y)*.3;it.vel.x*=.5;it.vel.z*=.5;if(out){it.vel.x*=-1;it.vel.z*=-1}}}}});
+ shards.forEach(s=>{if(s.v){s.v.y-=9.8*dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=s.r.x*dt;s.m.rotation.y+=s.r.y*dt;if(s.m.position.y<=.02){s.m.position.y=.02;s.v=null}}});
+ camTick(dt,now);
+ if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.4;cam.position.y+=(Math.random()-.5)*shake*.4}
+ R.render(scene,cam);requestAnimationFrame(loop)}
+resize();$("#loading").hidden=true;requestAnimationFrame(loop);
+
+/* ---------- start ---------- */
+/* the patient shows up in random everyday clothes each visit (matching the chosen look), never the same outfit twice in a row */
+function ptSpec(){const sk=Math.max(0,SKINS.indexOf(S.skin));
+ const pools={girl:[["girl_a","girl_c","girl_d"],["girl_a","girl_c"],[S.doc==="moonshot"?"girl_b":"girl_e"],[S.doc==="moonshot"?"girl_b":"girl_e"]],guy:[["guy_a","guy_c","guy_d"],["guy_f","guy_c"],["guy_b","guy_e"],["guy_b","guy_e","none"]],nb:[["nb"]],none:[["none"]]};
+ const P=pools[S.gender]||pools.none,opts=P[Math.min(sk,P.length-1)],fresh=opts.filter(k=>k!==PF.outfit),k=pick(fresh.length?fresh:opts);PF.outfit=k;saveFile();return HUM_PT[k]}
+$("#go").onclick=async()=>{S.name=$("#sName").value.trim()||"Anonymous Degen";$("#setup").hidden=true;
+ try{doorAud=doorAud||new Audio(DOOR_OPEN);doorAud.muted=true;doorAud.play().then(()=>{doorAud.pause();doorAud.muted=false;doorAud.currentTime=0}).catch(()=>{doorAud.muted=false})}catch(e){}
+ const d=DOCS[S.doc];$("#docName").textContent=d.name;$("#docTag").textContent=d.tag;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ let HD=null,HP=null;const L=$("#loading");L.textContent="Your doctor is getting ready...";L.hidden=false;
+ if(T.FBXLoader&&!window.__blocky){try{[HD,HP]=await Promise.all([loadHuman(HUM_DOC[S.doc]),loadHuman(ptSpec())])}catch(e){console.warn("realistic people failed, using simple ones",e);[HD,HP].forEach(h=>{if(h)scene.remove(h.root)});HD=HP=null}}
+ L.hidden=true;
+ startVisit();PF.name=S.name;saveFile();startMusic();
+ buildDoctor(HD);buildPatient(HP);[HD,HP].forEach(h=>{if(h)h.root.visible=true});S.started=true;addMsg("act","front desk",d.name+" will see you now. Tip: click the doctor's face to steal their glasses.");refreshActs();hint(S.name+" walks in...");
+ me.root.position.set(1.2,0,-3.5);doorTarget=-1.55;doorSound(false);setTimeout(()=>walkTo(1.2,-1.7,()=>{doorTarget=0;setTimeout(()=>doorSound(true),420);walkTo(-2.55,.3,()=>{sitCouch();startClock();ask(null,"The patient, "+S.name+", just walked into your office and sat on your couch. "+(PF.last?"They are a RETURNING patient (see the patient file): greet them like you remember them, mention one thing from last time.":"First visit ever.")+" Greet them with a fresh, surprising opening line.",PF.last?"Welcome back, "+S.name+". I read your file. I needed a nap afterwards.":pick(["Welcome, "+S.name+". Sit, the couch has seen worse portfolios.","Ah, "+S.name+". I've been expecting you. The chart told me.","Come in, "+S.name+". Shoes off, bags down. Emotional bags, I mean."]))})}),900)};
+window.__dbg={get W(){return W},grow:n=>growPlant(n),water:()=>waterPlant(),mc:()=>makeCert().then(c=>{showCert(c);return "ok"}).catch(e=>"ERR "+e.message),endSoon:ms=>{sessEnd=Date.now()+ms},walkTo,grab:it=>grab(it),dropHeld:()=>dropHeld(),goDoor,get door(){return [doorOpen,doorTarget].join()},set closeOff(v){closeOff=v},isTalking,get ttsWho(){return ttsWho},setPose,liftDoc,shakeDoc,yankDoc,get docState(){return docState},get me(){return me},get doc(){return doc},items,S,scr(v){const p=v.clone().project(cam);const r=cv.getBoundingClientRect();return[r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height]},wp:worldOf};
+}
+}
+</script>
+
+</body></html>
